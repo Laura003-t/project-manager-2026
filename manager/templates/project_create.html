@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+
+{% block title %}Create Project — ProjectSync{% endblock %}
+
+{% block topbar_title %}Create New Project{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.get_full_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item active">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.form-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.form-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    overflow: hidden;
+}
+
+.form-card-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--grey-100);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-card-header .step-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--fuchsia);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.form-card-body { padding: 24px; }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+}
+
+/* Collaborators checkboxes */
+.member-checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.member-checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--grey-300);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    user-select: none;
+}
+
+.member-checkbox-item:hover {
+    border-color: var(--fuchsia-light);
+    background: var(--fuchsia-pale);
+}
+
+.member-checkbox-item.checked {
+    border-color: var(--fuchsia);
+    background: var(--fuchsia-pale);
+}
+
+.member-checkbox-item input[type="checkbox"] {
+    accent-color: var(--fuchsia);
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.member-avatar-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.avatar-th { background: var(--fuchsia); }
+.avatar-pm { background: var(--orange-brown); }
+.avatar-tm { background: var(--grey-500); }
+
+.member-checkbox-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-900);
+    flex: 1;
+}
+
+.member-checkbox-role {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.role-th { background: var(--fuchsia-pale); color: var(--fuchsia); }
+.role-pm { background: var(--ob-light); color: var(--orange-brown); }
+.role-tm { background: var(--grey-100); color: var(--grey-500); border: 1px solid var(--grey-300); }
+
+.selected-count {
+    font-size: 12px;
+    color: var(--fuchsia);
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+/* Summary panel */
+.summary-panel {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+}
+
+.summary-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-900);
+}
+
+.summary-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.2px;
+}
+
+.summary-header p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+}
+
+.summary-body { padding: 18px 20px; }
+
+.summary-row {
+    margin-bottom: 14px;
+}
+
+.summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 3px;
+}
+
+.summary-value {
+    font-size: 13px;
+    color: var(--grey-900);
+    font-weight: 500;
+    min-height: 18px;
+    word-break: break-word;
+}
+
+.summary-value.placeholder {
+    color: var(--grey-300);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.summary-collaborators {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+    min-height: 24px;
+}
+
+.collab-chip {
+    background: var(--grey-100);
+    border: 1px solid var(--grey-300);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11.5px;
+    color: var(--grey-700);
+}
+
+.summary-divider {
+    height: 1px;
+    background: var(--grey-100);
+    margin: 14px 0;
+}
+
+.team-info-box {
+    background: var(--grey-100);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+}
+
+.team-info-box .team-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 2px;
+}
+
+.team-info-box .team-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--grey-900);
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    padding: 18px 24px;
+    border-top: 1px solid var(--grey-100);
+    background: var(--grey-100);
+}
+
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6B6E' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+.char-count {
+    font-size: 11px;
+    color: var(--grey-500);
+    text-align: right;
+    margin-top: 4px;
+}
+
+.char-count.near-limit { color: var(--orange-brown); }
+.char-count.at-limit   { color: #C62828; }
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<div class="page-header">
+    <div>
+        <h1>Create New Project</h1>
+        <p>Fill in the details below to add a project to <strong>{{ team.team_name }}</strong></p>
+    </div>
+    <a href="{% url 'projects' %}" class="btn btn-secondary">← Back to Projects</a>
+</div>
+
+<form method="POST" action="{% url 'project_create' %}" id="createForm">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- LEFT — FORM FIELDS -->
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- SECTION 1: Basic Info -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge">1</div>
+                <div>
+                    <div class="card-title">Project Information</div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Basic details about the project</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <div class="form-group">
+                    <label class="form-label" for="project_name">Project Name <span style="color:var(--fuchsia);">*</span></label>
+                    <input
+                        type="text"
+                        id="project_name"
+                        name="project_name"
+                        class="form-control"
+                        placeholder="e.g. Website Redesign"
+                        maxlength="127"
+                        required
+                        oninput="updateSummary()"
+                        value="{{ form_data.project_name|default:'' }}"
+                    >
+                    <div class="char-count" id="nameCount">0 / 127</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="project_description">Description <span style="color:var(--fuchsia);">*</span></label>
+                    <textarea
+                        id="project_description"
+                        name="project_description"
+                        class="form-control"
+                        placeholder="Briefly describe the project goals, scope, and deliverables..."
+                        oninput="updateSummary()"
+                    >{{ form_data.project_description|default:'' }}</textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION 2: Status -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--orange-brown);">2</div>
+                <div>
+                    <div class="card-title">Status</div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Set the current state of this project</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="status">Status <span style="color:var(--fuchsia);">*</span></label>
+                        <select
+                            id="status"
+                            name="status"
+                            class="form-control"
+                            onchange="updateSummary()"
+                        >
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if form_data.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="status_comments">Status Notes</label>
+                        <input
+                            type="text"
+                            id="status_comments"
+                            name="status_comments"
+                            class="form-control"
+                            placeholder="Optional notes about the status..."
+                            value="{{ form_data.status_comments|default:'' }}"
+                        >
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION 3: Collaborators -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--grey-500);">3</div>
+                <div>
+                    <div class="card-title">Collaborators</div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Select team members to assign to this project</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                {% if team_members %}
+                <div class="member-checkbox-list" id="memberList">
+                    {% for member in team_members %}
+                    <label
+                        class="member-checkbox-item {% if member.staffID in selected_collabs %}checked{% endif %}"
+                        for="collab_{{ member.staffID }}"
+                        onclick="toggleCheck(this)"
+                    >
+                        <input
+                            type="checkbox"
+                            id="collab_{{ member.staffID }}"
+                            name="collaborators"
+                            value="{{ member.staffID }}"
+                            {% if member.staffID in selected_collabs %}checked{% endif %}
+                            onchange="updateSummary()"
+                        >
+                        <div class="member-avatar-sm avatar-{{ member.role|lower }}">
+                            {{ member.first_name.0 }}{{ member.last_name.0 }}
+                        </div>
+                        <span class="member-checkbox-name">
+                            {{ member.first_name }} {{ member.last_name }}
+                        </span>
+                        <span class="member-checkbox-role role-{{ member.role|lower }}">
+                            {{ member.get_role_display }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="selected-count" id="selectedCount">0 members selected</div>
+                {% else %}
+                <div style="text-align:center;padding:24px 0;color:var(--grey-500);font-size:13px;">
+                    No team members found. Add members to your team first.
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT — SUMMARY PANEL -->
+    <div>
+        <div class="summary-panel">
+            <div class="summary-header">
+                <h3>Project Summary</h3>
+                <p>Live preview of your project</p>
+            </div>
+            <div class="summary-body">
+
+                <div class="team-info-box">
+                    <div class="team-label">Team</div>
+                    <div class="team-name">{{ team.team_name }}</div>
+                </div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Project Name</div>
+                    <div class="summary-value placeholder" id="sumName">Not entered yet</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Description</div>
+                    <div class="summary-value placeholder" id="sumDesc">Not entered yet</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Status</div>
+                    <div class="summary-value" id="sumStatus">
+                        <span class="badge badge-ongoing">Ongoing</span>
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Collaborators</div>
+                    <div class="summary-collaborators" id="sumCollabs">
+                        <span style="font-size:12px;color:var(--grey-300);font-style:italic;">None selected</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="flex:1;">
+                    Create Project →
+                </button>
+                <a href="{% url 'projects' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</form>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const statusBadgeMap = {
+        'Ongoing':   '<span class="badge badge-ongoing">Ongoing</span>',
+        'Complete':  '<span class="badge badge-complete">Complete</span>',
+        'On hold':   '<span class="badge badge-onhold">On Hold</span>',
+        'Cancelled': '<span class="badge badge-cancelled">Cancelled</span>',
+    };
+
+    function toggleCheck(label) {
+        const checkbox = label.querySelector('input[type="checkbox"]');
+        if (checkbox) {
+            label.classList.toggle('checked', checkbox.checked);
+        }
+    }
+
+    function updateSummary() {
+        // Name
+        const name = document.getElementById('project_name').value.trim();
+        const sumName = document.getElementById('sumName');
+        sumName.textContent = name || 'Not entered yet';
+        sumName.classList.toggle('placeholder', !name);
+
+        // Char count
+        const nameCount = document.getElementById('nameCount');
+        nameCount.textContent = `${name.length} / 127`;
+        nameCount.className = 'char-count' +
+            (name.length >= 127 ? ' at-limit' : name.length >= 100 ? ' near-limit' : '');
+
+        // Description
+        const desc = document.getElementById('project_description').value.trim();
+        const sumDesc = document.getElementById('sumDesc');
+        sumDesc.textContent = desc ? (desc.length > 80 ? desc.substring(0, 80) + '...' : desc) : 'Not entered yet';
+        sumDesc.classList.toggle('placeholder', !desc);
+
+        // Status
+        const status = document.getElementById('status').value;
+        document.getElementById('sumStatus').innerHTML = statusBadgeMap[status] || status;
+
+        // Collaborators
+        const checked = document.querySelectorAll('input[name="collaborators"]:checked');
+        const sumCollabs = document.getElementById('sumCollabs');
+        const countEl = document.getElementById('selectedCount');
+
+        if (checked.length === 0) {
+            sumCollabs.innerHTML = '<span style="font-size:12px;color:var(--grey-300);font-style:italic;">None selected</span>';
+        } else {
+            sumCollabs.innerHTML = '';
+            checked.forEach(cb => {
+                const label = document.querySelector(`label[for="${cb.id}"]`);
+                const nameEl = label ? label.querySelector('.member-checkbox-name') : null;
+                if (nameEl) {
+                    const chip = document.createElement('span');
+                    chip.className = 'collab-chip';
+                    chip.textContent = nameEl.textContent.trim();
+                    sumCollabs.appendChild(chip);
+                }
+            });
+        }
+
+        countEl.textContent = `${checked.length} member${checked.length !== 1 ? 's' : ''} selected`;
+    }
+
+    // Run on load to set initial state
+    updateSummary();
+</script>
+{% endblock %}

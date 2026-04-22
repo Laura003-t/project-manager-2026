@@ -1,0 +1,661 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ project.project_name }} — ProjectSync{% endblock %}
+
+{% block topbar_title %}Delete Project{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item active">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, #C62828 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: var(--grey-300); }
+
+/* ── PAGE LAYOUT ─────────────────────────── */
+.delete-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    align-items: start;
+    max-width: 900px;
+}
+
+/* ── WARNING HERO ────────────────────────── */
+.warning-hero {
+    background: #1C1C1E;
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(198,40,40,0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.warning-hero::before {
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 45px solid rgba(198,40,40,0.08);
+    top: -60px;
+    right: -50px;
+    pointer-events: none;
+}
+
+.warning-icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+    display: block;
+}
+
+.warning-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+}
+
+.warning-title span { color: #EF9A9A; }
+
+.warning-subtitle {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.65;
+    max-width: 520px;
+}
+
+/* ── CONSEQUENCE LIST ────────────────────── */
+.consequence-card {
+    background: var(--white);
+    border: 1px solid rgba(198,40,40,0.2);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.consequence-header {
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid rgba(198,40,40,0.1);
+    background: #FFF5F5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.consequence-header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #C62828;
+}
+
+.consequence-body { padding: 6px 0; }
+
+.consequence-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--grey-100);
+    transition: background 0.15s;
+}
+
+.consequence-item:last-child { border-bottom: none; }
+.consequence-item:hover { background: #FFF5F5; }
+
+.consequence-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #C62828;
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.consequence-text {
+    font-size: 13.5px;
+    color: var(--grey-700);
+    line-height: 1.5;
+}
+
+.consequence-text strong {
+    color: var(--grey-900);
+    font-weight: 600;
+}
+
+/* ── PROJECT SUMMARY CARD ────────────────── */
+.project-summary-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.project-summary-header {
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-100);
+}
+
+.project-summary-header .ps-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--grey-500);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.project-summary-header .ps-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--grey-900);
+}
+
+.project-summary-body { padding: 6px 0; }
+
+.ps-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--grey-100);
+    font-size: 13px;
+}
+
+.ps-row:last-child { border-bottom: none; }
+
+.ps-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+}
+
+.ps-value {
+    font-weight: 500;
+    color: var(--grey-900);
+}
+
+/* ── CONFIRM INPUT ───────────────────────── */
+.confirm-card {
+    background: var(--white);
+    border: 1.5px solid rgba(198,40,40,0.25);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.confirm-card-header {
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid rgba(198,40,40,0.1);
+    background: #FFF5F5;
+}
+
+.confirm-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #C62828;
+}
+
+.confirm-card-body { padding: 20px 22px; }
+
+.confirm-instruction {
+    font-size: 13px;
+    color: var(--grey-700);
+    margin-bottom: 14px;
+    line-height: 1.55;
+}
+
+.confirm-instruction code {
+    font-family: monospace;
+    font-size: 13px;
+    background: var(--grey-100);
+    border: 1px solid var(--grey-300);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #C62828;
+    font-weight: 700;
+}
+
+.confirm-input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--grey-300);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--grey-900);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    margin-bottom: 6px;
+}
+
+.confirm-input:focus {
+    border-color: #C62828;
+    box-shadow: 0 0 0 3px rgba(198,40,40,0.1);
+}
+
+.confirm-input.valid {
+    border-color: #2E7D32;
+    box-shadow: 0 0 0 3px rgba(46,125,50,0.1);
+}
+
+.input-hint {
+    font-size: 11px;
+    color: var(--grey-500);
+    margin-bottom: 18px;
+}
+
+.input-hint.match { color: #2E7D32; font-weight: 600; }
+
+/* ── DELETE BUTTON ───────────────────────── */
+.btn-delete {
+    width: 100%;
+    padding: 13px;
+    background: #C62828;
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: not-allowed;
+    opacity: 0.4;
+    transition: opacity 0.18s, transform 0.18s, background 0.18s;
+    margin-bottom: 10px;
+}
+
+.btn-delete.enabled {
+    cursor: pointer;
+    opacity: 1;
+}
+
+.btn-delete.enabled:hover {
+    background: #B71C1C;
+    transform: translateY(-1px);
+}
+
+.btn-delete.enabled:active { transform: translateY(0); }
+
+/* ── SIDE PANEL ──────────────────────────── */
+.side-panel {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.info-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.info-card-header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--grey-100);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--grey-900);
+}
+
+.info-card-body { padding: 16px 18px; }
+
+.milestone-preview-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--grey-100);
+    font-size: 13px;
+}
+
+.milestone-preview-item:last-child { border-bottom: none; }
+
+.milestone-preview-name {
+    color: var(--grey-700);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 10px;
+}
+
+.safe-action-card {
+    background: #F1F8E9;
+    border: 1px solid rgba(46,125,50,0.2);
+    border-radius: 8px;
+    padding: 16px 18px;
+}
+
+.safe-action-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2E7D32;
+    margin-bottom: 8px;
+}
+
+.safe-action-card p {
+    font-size: 12.5px;
+    color: var(--grey-500);
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'teamhead_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'projects' %}">Projects</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'project_detail' project.project_id %}">{{ project.project_name }}</a>
+    <span class="breadcrumb-sep">›</span>
+    <span style="color:#C62828;font-weight:600;">Delete</span>
+</div>
+
+<div class="delete-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- WARNING HERO -->
+        <div class="warning-hero">
+            <span class="warning-icon">⚠</span>
+            <div class="warning-title">
+                Delete <span>{{ project.project_name }}</span>?
+            </div>
+            <div class="warning-subtitle">
+                This is a permanent action and cannot be undone. All data associated
+                with this project will be removed from the system immediately.
+            </div>
+        </div>
+
+        <!-- CONSEQUENCES -->
+        <div class="consequence-card">
+            <div class="consequence-header">
+                <span style="font-size:14px;">✕</span>
+                <span class="consequence-header-title">What will be permanently deleted</span>
+            </div>
+            <div class="consequence-body">
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>Project record</strong> — All project details including
+                        name, description, status, and notes for
+                        <strong>{{ project.project_id }}</strong>.
+                    </div>
+                </div>
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>{{ milestone_count }} milestone{{ milestone_count|pluralize }}</strong>
+                        — Every milestone linked to this project will be deleted along with
+                        their statuses, deadlines, and notes.
+                    </div>
+                </div>
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>Collaborator assignments</strong> — The
+                        {{ project.collaborators.count }} member{{ project.collaborators.count|pluralize }}
+                        assigned to this project will be unlinked. Their
+                        team membership will not be affected.
+                    </div>
+                </div>
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>This action is irreversible</strong> — There is no
+                        recycle bin or recovery option. Once deleted, this data is gone.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROJECT SUMMARY -->
+        <div class="project-summary-card">
+            <div class="project-summary-header">
+                <div class="ps-id">Project to be deleted</div>
+                <div class="ps-name">{{ project.project_name }}</div>
+            </div>
+            <div class="project-summary-body">
+                <div class="ps-row">
+                    <span class="ps-label">Project ID</span>
+                    <span class="ps-value" style="font-family:'Syne',sans-serif;font-weight:700;">
+                        {{ project.project_id }}
+                    </span>
+                </div>
+                <div class="ps-row">
+                    <span class="ps-label">Team</span>
+                    <span class="ps-value">{{ project.team.team_name }}</span>
+                </div>
+                <div class="ps-row">
+                    <span class="ps-label">Status</span>
+                    <span class="ps-value">
+                        {% if project.status == "Ongoing" %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif project.status == "Complete" %}
+                            <span class="badge badge-complete">Complete</span>
+                        {% elif project.status == "On hold" %}
+                            <span class="badge badge-onhold">On Hold</span>
+                        {% elif project.status == "Cancelled" %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="ps-row">
+                    <span class="ps-label">Milestones</span>
+                    <span class="ps-value">{{ milestone_count }}</span>
+                </div>
+                <div class="ps-row">
+                    <span class="ps-label">Collaborators</span>
+                    <span class="ps-value">{{ project.collaborators.count }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIRM INPUT + DELETE BUTTON -->
+        <div class="confirm-card">
+            <div class="confirm-card-header">
+                <div class="confirm-card-title">Confirm Deletion</div>
+            </div>
+            <div class="confirm-card-body">
+                <p class="confirm-instruction">
+                    To confirm, type the project ID
+                    <code>{{ project.project_id }}</code> in the box below.
+                </p>
+                <input
+                    type="text"
+                    class="confirm-input"
+                    id="confirmInput"
+                    placeholder="Type project ID to confirm..."
+                    oninput="checkConfirm(this.value)"
+                    autocomplete="off"
+                >
+                <div class="input-hint" id="inputHint">
+                    The delete button will unlock once you type the correct ID.
+                </div>
+
+                <form method="POST" action="{% url 'project_delete' project.project_id %}" id="deleteForm">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        class="btn-delete"
+                        id="deleteBtn"
+                        disabled
+                    >
+                        Permanently Delete Project
+                    </button>
+                </form>
+
+                <a href="{% url 'project_detail' project.project_id %}" class="btn btn-secondary" style="width:100%;justify-content:center;">
+                    Cancel — Keep Project
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="side-panel">
+
+        <!-- MILESTONES THAT WILL BE DELETED -->
+        {% if milestones %}
+        <div class="info-card">
+            <div class="info-card-header">
+                Milestones to be deleted ({{ milestone_count }})
+            </div>
+            <div class="info-card-body" style="padding: 6px 18px;">
+                {% for milestone in milestones %}
+                <div class="milestone-preview-item">
+                    <span class="milestone-preview-name">{{ milestone.title }}</span>
+                    {% if milestone.status == "Ns" %}
+                        <span class="badge badge-ns">NS</span>
+                    {% elif milestone.status == "Ongoing" %}
+                        <span class="badge badge-ongoing">Ongoing</span>
+                    {% elif milestone.status == "Complete" %}
+                        <span class="badge badge-complete">Done</span>
+                    {% elif milestone.status == "On hold" %}
+                        <span class="badge badge-onhold">Hold</span>
+                    {% elif milestone.status == "Cancelled" %}
+                        <span class="badge badge-cancelled">Cancelled</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SAFE ALTERNATIVES -->
+        <div class="safe-action-card">
+            <div class="safe-action-title">✓ Safer alternatives</div>
+            <p>
+                Instead of deleting, consider putting the project
+                on hold or marking it as cancelled to preserve the data.
+            </p>
+            <a href="{% url 'project_edit' project.project_id %}" class="btn btn-secondary" style="width:100%;justify-content:center;font-size:12.5px;">
+                Edit Status Instead
+            </a>
+        </div>
+
+        <!-- COLLABORATORS AFFECTED -->
+        {% if project.collaborators.all %}
+        <div class="info-card">
+            <div class="info-card-header">
+                Collaborators affected ({{ project.collaborators.count }})
+            </div>
+            <div class="info-card-body" style="padding:6px 18px;">
+                {% for member in project.collaborators.all %}
+                <div class="milestone-preview-item">
+                    <span class="milestone-preview-name">
+                        {{ member.first_name }} {{ member.last_name }}
+                    </span>
+                    <span class="badge
+                        {% if member.role == 'TH' %}badge-ongoing
+                        {% elif member.role == 'PM' %}badge-onhold
+                        {% else %}badge-ns{% endif %}">
+                        {{ member.get_role_display }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const projectId = "{{ project.project_id }}";
+
+    function checkConfirm(value) {
+        const btn = document.getElementById('deleteBtn');
+        const hint = document.getElementById('inputHint');
+        const input = document.getElementById('confirmInput');
+
+        if (value.trim() === projectId) {
+            btn.disabled = false;
+            btn.classList.add('enabled');
+            input.classList.add('valid');
+            hint.textContent = '✓ ID confirmed — you may now delete.';
+            hint.className = 'input-hint match';
+        } else {
+            btn.disabled = true;
+            btn.classList.remove('enabled');
+            input.classList.remove('valid');
+            hint.textContent = 'The delete button will unlock once you type the correct ID.';
+            hint.className = 'input-hint';
+        }
+    }
+</script>
+{% endblock %}

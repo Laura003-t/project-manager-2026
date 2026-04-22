@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Team Members{% endblock %}
+
+{% block topbar_title %}Team Members{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.get_full_name }}{% endblock %}
+{% block user_role %}{{ current_member.get_role_display }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    {% if current_member.role == "TH" %}
+        <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+            <span class="icon">▦</span> Dashboard
+        </a>
+        <a href="{% url 'projects' %}" class="nav-item">
+            <span class="icon">◈</span> Projects
+        </a>
+    {% else %}
+        <a href="{% url 'member_dashboard' %}" class="nav-item">
+            <span class="icon">▦</span> Dashboard
+        </a>
+    {% endif %}
+    <a href="{% url 'team_members' %}" class="nav-item active">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.member-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: box-shadow 0.18s, border-color 0.18s;
+}
+
+.member-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border-color: var(--fuchsia-light);
+}
+
+.member-card.is-me {
+    border-color: var(--fuchsia);
+    background: var(--fuchsia-pale);
+}
+
+.member-card.is-pm {
+    border-left: 4px solid var(--orange-brown);
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+    color: var(--white);
+}
+
+.avatar-th { background: var(--fuchsia); }
+.avatar-pm { background: var(--orange-brown); }
+.avatar-tm { background: var(--grey-500); }
+
+.member-info { flex: 1; }
+
+.member-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--grey-900);
+}
+
+.member-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.member-id {
+    font-size: 11px;
+    color: var(--grey-500);
+    font-family: monospace;
+}
+
+.member-email {
+    font-size: 12px;
+    color: var(--grey-500);
+}
+
+.role-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+}
+
+.role-th { background: var(--fuchsia-pale); color: var(--fuchsia); }
+.role-pm { background: var(--ob-light); color: var(--orange-brown); }
+.role-tm { background: var(--grey-100); color: var(--grey-500); border: 1px solid var(--grey-300); }
+
+.me-tag {
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--fuchsia);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+}
+
+.assign-btn {
+    background: var(--ob-light);
+    color: var(--orange-brown);
+    border: 1px solid rgba(181,84,26,0.25);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s;
+    white-space: nowrap;
+}
+
+.assign-btn:hover { background: var(--orange-brown); color: var(--white); }
+
+.assign-btn.current-pm {
+    background: var(--orange-brown);
+    color: var(--white);
+    cursor: default;
+}
+
+.members-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 4px;
+}
+
+.section-divider span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    white-space: nowrap;
+}
+
+.section-divider::before,
+.section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--grey-300);
+}
+
+.confirm-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirm-modal.open { display: flex; }
+
+.modal-box {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 28px 32px;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+}
+
+.modal-box h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.modal-box p { font-size: 13.5px; color: var(--grey-500); margin-bottom: 22px; line-height: 1.5; }
+
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<div class="page-header">
+    <div>
+        <h1>Team Members</h1>
+        <p>All members of <strong>{{ team.team_name }}</strong> ({{ team.team_id }})</p>
+    </div>
+    <span style="font-size:13px;color:var(--grey-500);">{{ members.count }} member{{ members.count|pluralize }}</span>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<!-- LEADERSHIP -->
+<div class="section-divider"><span>Leadership</span></div>
+<div class="members-grid" style="margin-bottom:16px;">
+    {% for member in members %}
+        {% if member.role == "TH" or member.role == "PM" %}
+        <div class="member-card {% if member.staffID == current_member.staffID %}is-me{% endif %} {% if member.role == 'PM' %}is-pm{% endif %}">
+            <div class="avatar avatar-{{ member.role|lower }}">
+                {{ member.first_name.0 }}{{ member.last_name.0 }}
+            </div>
+            <div class="member-info">
+                <div class="member-name">
+                    {{ member.first_name }} {{ member.last_name }}
+                    {% if member.staffID == current_member.staffID %}
+                        <span class="me-tag">You</span>
+                    {% endif %}
+                </div>
+                <div class="member-meta">
+                    <span class="member-id">{{ member.staffID }}</span>
+                    <span style="color:var(--grey-300);">·</span>
+                    <span class="member-email">{{ member.email }}</span>
+                </div>
+            </div>
+            <span class="role-badge role-{{ member.role|lower }}">{{ member.get_role_display }}</span>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<!-- TEAM MEMBERS -->
+<div class="section-divider"><span>Team Members</span></div>
+<div class="members-grid">
+    {% for member in members %}
+        {% if member.role == "TM" %}
+        <div class="member-card {% if member.staffID == current_member.staffID %}is-me{% endif %}">
+            <div class="avatar avatar-tm">
+                {{ member.first_name.0 }}{{ member.last_name.0 }}
+            </div>
+            <div class="member-info">
+                <div class="member-name">
+                    {{ member.first_name }} {{ member.last_name }}
+                    {% if member.staffID == current_member.staffID %}
+                        <span class="me-tag">You</span>
+                    {% endif %}
+                </div>
+                <div class="member-meta">
+                    <span class="member-id">{{ member.staffID }}</span>
+                    <span style="color:var(--grey-300);">·</span>
+                    <span class="member-email">{{ member.email }}</span>
+                    <span style="color:var(--grey-300);">·</span>
+                    <span class="member-email">{{ member.phone_number }}</span>
+                </div>
+            </div>
+            <span class="role-badge role-tm">Team Member</span>
+
+            <!-- Only Team Head can assign PM -->
+            {% if current_member.role == "TH" %}
+            <button
+                class="assign-btn"
+                onclick="openConfirm('{{ member.staffID }}', '{{ member.first_name }} {{ member.last_name }}')"
+            >
+                Set as PM
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="confirm-modal" id="confirmModal">
+    <div class="modal-box">
+        <h3>Assign Project Manager</h3>
+        <p id="modalText">Are you sure you want to assign <strong></strong> as the Project Manager? The current PM will be downgraded to Team Member.</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+            <form method="POST" action="{% url 'assign_pm' %}" id="assignForm" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="staff_id" id="assignStaffId">
+                <button type="submit" class="btn btn-ob">Confirm Assignment</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function openConfirm(staffId, name) {
+        document.getElementById('assignStaffId').value = staffId;
+        document.getElementById('modalText').innerHTML =
+            `Are you sure you want to assign <strong>${name}</strong> as the Project Manager? The current PM will be downgraded to Team Member.`;
+        document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    // Close on backdrop click
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+        if (e.target === this) closeConfirm();
+    });
+</script>
+{% endblock %}

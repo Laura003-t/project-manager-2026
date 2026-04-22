@@ -1,0 +1,351 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{% static 'images/LOGO-pink.png' %}">
+    <title>Sign In — ProjectSync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --fuchsia:       #C0397A;
+            --fuchsia-light: #E8719A;
+            --fuchsia-pale:  #FAF0F5;
+            --orange-brown:  #B5541A;
+            --ob-light:      #F0E6DF;
+            --grey-900:      #1C1C1E;
+            --grey-700:      #3A3A3C;
+            --grey-500:      #6B6B6E;
+            --grey-300:      #C7C7CC;
+            --grey-100:      #F2F2F7;
+            --white:         #FFFFFF;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--grey-100);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* LEFT PANEL */
+        .login-left {
+            width: 420px;
+            background: var(--grey-900);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px 44px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* decorative geometry */
+        .login-left::before {
+            content: '';
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 60px solid rgba(192,57,122,0.12);
+            bottom: -80px;
+            left: -60px;
+            pointer-events: none;
+        }
+
+        .login-left::after {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(181,84,26,0.08);
+            top: 120px;
+            right: -40px;
+            pointer-events: none;
+        }
+
+        .brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -0.5px;
+        }
+
+        .brand-name span { color: var(--fuchsia-light); }
+
+        .brand-sub {
+            font-size: 11.5px;
+            color: var(--grey-500);
+            margin-top: 4px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .left-tagline {
+            position: relative;
+            z-index: 1;
+        }
+
+        .left-tagline h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--white);
+            line-height: 1.2;
+            letter-spacing: -0.6px;
+        }
+
+        .left-tagline h2 em {
+            font-style: normal;
+            color: var(--fuchsia-light);
+        }
+
+        .left-tagline p {
+            margin-top: 12px;
+            font-size: 13.5px;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.6;
+        }
+
+        .left-footer {
+            font-size: 11px;
+            color: rgba(255,255,255,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* RIGHT PANEL */
+        .login-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 32px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .login-box h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--grey-900);
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .login-box .subtitle {
+            font-size: 13px;
+            color: var(--grey-500);
+            margin-bottom: 32px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            margin-bottom: 7px;
+        }
+
+        .input-wrapper { position: relative; }
+
+        .input-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--grey-300);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 13px 11px 38px;
+            border: 1.5px solid var(--grey-300);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--grey-900);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+
+        .form-control:focus {
+            border-color: var(--fuchsia);
+            box-shadow: 0 0 0 3px rgba(192,57,122,0.1);
+        }
+
+        .form-control::placeholder { color: var(--grey-300); }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--fuchsia);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.18s, transform 0.18s;
+        }
+
+        .btn-login:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn-login:active { transform: translateY(0); }
+
+        .divider {
+            height: 1px;
+            background: var(--grey-100);
+            margin: 24px 0;
+        }
+
+        .help-text {
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--grey-500);
+        }
+
+        .help-text a {
+            color: var(--fuchsia);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: #FCE4EC;
+            border-left: 4px solid #C62828;
+            color: #C62828;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        /* accent stripe under ID field */
+        .field-hint {
+            font-size: 11px;
+            color: var(--grey-500);
+            margin-top: 5px;
+        }
+
+        @media (max-width: 680px) {
+            .login-left { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-left">
+        <div class="brand">
+            <image width="16%" src="{% static 'images/LOGO-pink.png' %}">
+            <br> <br>
+            <div class="brand-name">Project<span>Sync</span></div>
+            <div class="brand-sub">Team Management System</div>
+        </div>
+
+        <div class="left-tagline">
+            <h2>Track work.<br><em>Move forward.</em><br>Together.</h2>
+            <p>A unified workspace for teams to manage projects, milestones, and collaboration — with clarity.</p>
+        </div>
+
+        <div class="left-footer">&copy; {% now "Y" %} LauraSoftwareSolutions. All rights reserved.</div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-box">
+            <h1>Welcome back</h1>
+            <p class="subtitle">Sign in with your staff credentials to continue.</p>
+
+            {% if form.non_field_errors %}
+                <div class="alert-error">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="staffID">Staff ID</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">⊞</span>
+                        <input
+                            type="text"
+                            id="staffID"
+                            name="staffID"
+                            class="form-control"
+                            placeholder="e.g. STF-00123"
+                            autocomplete="username"
+                            required
+                            value="{{ form.staffID.value|default:'' }}"
+                        >
+                    </div>
+                    <div class="field-hint">Enter your unique staff identifier</div>
+                    <!-- {% if form.staffID.errors %} -->
+                        <!-- <div style="color:#C62828;font-size:12px;margin-top:4px;">{{ form.staffID.errors.0 }}</div>
+                    {% endif %} -->
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Enter your password"
+                            
+                            required
+                        >
+                        <!-- autocomplete="current-password" -->
+                    </div>
+                    {% if form.password.errors %}
+                        <div style="color:#C62828;font-size:12px;margin-top:4px;">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-login">Sign In →</button>
+            </form>
+
+            <div class="divider"></div>
+            <div class="help-text">
+                Having trouble? Contact your <a href="#">Team Head</a> or system administrator.
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

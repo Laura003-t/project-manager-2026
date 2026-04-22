@@ -1,0 +1,636 @@
+{% extends "base.html" %}
+
+{% block title %}Create Milestone — ProjectSync{% endblock %}
+
+{% block topbar_title %}Create New Milestone{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item active">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: var(--grey-300); }
+
+/* ── LAYOUT ──────────────────────────────── */
+.form-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ── FORM CARDS ──────────────────────────── */
+.form-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.form-card-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--grey-100);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.step-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--fuchsia);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.form-card-body { padding: 24px; }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+}
+
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6B6E' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+/* date input */
+input[type="datetime-local"].form-control {
+    cursor: pointer;
+    color-scheme: light;
+}
+
+/* char count */
+.char-count {
+    font-size: 11px;
+    color: var(--grey-500);
+    text-align: right;
+    margin-top: 4px;
+}
+
+.char-count.near-limit { color: var(--orange-brown); }
+.char-count.at-limit   { color: #C62828; }
+
+/* project selector */
+.project-option-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--grey-300);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    margin-bottom: 8px;
+    user-select: none;
+}
+
+.project-option-card:hover {
+    border-color: var(--fuchsia-light);
+    background: var(--fuchsia-pale);
+}
+
+.project-option-card.selected {
+    border-color: var(--fuchsia);
+    background: var(--fuchsia-pale);
+}
+
+.project-option-card input[type="radio"] {
+    accent-color: var(--fuchsia);
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.project-option-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--grey-500);
+    letter-spacing: 0.5px;
+    margin-bottom: 1px;
+}
+
+.project-option-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-900);
+}
+
+.project-option-meta {
+    margin-left: auto;
+    text-align: right;
+}
+
+.project-list {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+/* summary panel */
+.summary-panel {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+}
+
+.summary-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-900);
+}
+
+.summary-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.summary-header p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 2px;
+}
+
+.summary-body { padding: 18px 20px; }
+
+.summary-row { margin-bottom: 14px; }
+
+.summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 3px;
+}
+
+.summary-value {
+    font-size: 13px;
+    color: var(--grey-900);
+    font-weight: 500;
+    min-height: 18px;
+    word-break: break-word;
+}
+
+.summary-value.placeholder {
+    color: var(--grey-300);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.summary-divider {
+    height: 1px;
+    background: var(--grey-100);
+    margin: 14px 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    padding: 18px 20px;
+    border-top: 1px solid var(--grey-100);
+    background: var(--grey-100);
+}
+
+/* deadline warning */
+.deadline-warning {
+    display: none;
+    font-size: 11.5px;
+    color: var(--orange-brown);
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+.deadline-warning.visible { display: block; }
+
+/* no projects state */
+.no-projects-state {
+    text-align: center;
+    padding: 32px 0;
+    color: var(--grey-500);
+}
+
+.no-projects-state .empty-icon {
+    font-size: 28px;
+    opacity: 0.35;
+    margin-bottom: 10px;
+}
+
+.no-projects-state p { font-size: 13px; }
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'teamhead_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'milestones' %}">Milestones</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>Create</span>
+</div>
+
+<div class="page-header">
+    <div>
+        <h1>Create New Milestone</h1>
+        <p>Add a milestone to one of your team's projects</p>
+    </div>
+    <a href="{% url 'milestones' %}" class="btn btn-secondary">← Back to Milestones</a>
+</div>
+
+<form method="POST" action="{% url 'milestone_create' %}" id="createForm">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- SECTION 1: Select Project -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge">1</div>
+                <div>
+                    <div class="card-title">Select Project <span style="color:var(--fuchsia);">*</span></div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Choose which project this milestone belongs to</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+                {% if projects %}
+                <div class="project-list" id="projectList">
+                    {% for project in projects %}
+                    <label
+                        class="project-option-card {% if form_data.project == project.project_id %}selected{% endif %}"
+                        for="project_{{ project.project_id }}"
+                        onclick="selectProject(this, '{{ project.project_id }}', '{{ project.project_name }}')"
+                    >
+                        <input
+                            type="radio"
+                            id="project_{{ project.project_id }}"
+                            name="project"
+                            value="{{ project.project_id }}"
+                            {% if form_data.project == project.project_id %}checked{% endif %}
+                            required
+                        >
+                        <div style="flex:1;">
+                            <div class="project-option-id">{{ project.project_id }}</div>
+                            <div class="project-option-name">{{ project.project_name }}</div>
+                        </div>
+                        <div class="project-option-meta">
+                            {% if project.status == "Ongoing" %}
+                                <span class="badge badge-ongoing">Ongoing</span>
+                            {% elif project.status == "Complete" %}
+                                <span class="badge badge-complete">Complete</span>
+                            {% elif project.status == "On hold" %}
+                                <span class="badge badge-onhold">On Hold</span>
+                            {% elif project.status == "Cancelled" %}
+                                <span class="badge badge-cancelled">Cancelled</span>
+                            {% endif %}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-projects-state">
+                    <div class="empty-icon">◈</div>
+                    <p>No projects found for your team.</p>
+                    <a href="{% url 'project_create' %}" class="btn btn-primary btn-sm" style="margin-top:12px;">
+                        Create a Project First
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- SECTION 2: Milestone Info -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--orange-brown);">2</div>
+                <div>
+                    <div class="card-title">Milestone Details</div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Name and describe this milestone</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <div class="form-group">
+                    <label class="form-label" for="title">
+                        Title <span style="color:var(--fuchsia);">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        class="form-control"
+                        placeholder="e.g. Complete UI Wireframes"
+                        maxlength="127"
+                        required
+                        oninput="updateSummary(); updateTitleCount()"
+                        value="{{ form_data.title|default:'' }}"
+                    >
+                    <div class="char-count" id="titleCount">0 / 127</div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-control"
+                        placeholder="What needs to be achieved for this milestone to be complete..."
+                        oninput="updateSummary()"
+                    >{{ form_data.description|default:'' }}</textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION 3: Status & Deadline -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--grey-500);">3</div>
+                <div>
+                    <div class="card-title">Status & Deadline</div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Set the current state and target date</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <div class="form-row" style="margin-bottom:18px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="status">Status</label>
+                        <select
+                            id="status"
+                            name="status"
+                            class="form-control"
+                            onchange="updateSummary()"
+                        >
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if form_data.status == value %}selected
+                                {% elif not form_data and value == 'Ns' %}selected
+                                {% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="deadline">
+                            Deadline <span style="color:var(--fuchsia);">*</span>
+                        </label>
+                        <input
+                            type="datetime-local"
+                            id="deadline"
+                            name="deadline"
+                            class="form-control"
+                            required
+                            oninput="updateSummary(); checkDeadline(this.value)"
+                            value="{{ form_data.deadline|default:'' }}"
+                        >
+                        <div class="deadline-warning" id="deadlineWarning">
+                            ⚠ This deadline is in the past.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="status_comments">Status Notes</label>
+                    <input
+                        type="text"
+                        id="status_comments"
+                        name="status_comments"
+                        class="form-control"
+                        placeholder="Optional notes about the current status..."
+                        value="{{ form_data.status_comments|default:'' }}"
+                    >
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN — SUMMARY PANEL -->
+    <div>
+        <div class="summary-panel">
+            <div class="summary-header">
+                <h3>Milestone Summary</h3>
+                <p>Live preview before saving</p>
+            </div>
+            <div class="summary-body">
+
+                <div class="summary-row">
+                    <div class="summary-label">Project</div>
+                    <div class="summary-value placeholder" id="sumProject">Not selected</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Title</div>
+                    <div class="summary-value placeholder" id="sumTitle">Not entered yet</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Description</div>
+                    <div class="summary-value placeholder" id="sumDesc">Not entered yet</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Status</div>
+                    <div class="summary-value" id="sumStatus">
+                        <span class="badge badge-ns">Not Started</span>
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Deadline</div>
+                    <div class="summary-value placeholder" id="sumDeadline">Not set</div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="flex:1;">
+                    Create Milestone →
+                </button>
+                <a href="{% url 'milestones' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</form>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const statusBadgeMap = {
+        'Ns':        '<span class="badge badge-ns">Not Started</span>',
+        'Ongoing':   '<span class="badge badge-ongoing">Ongoing</span>',
+        'Complete':  '<span class="badge badge-complete">Complete</span>',
+        'On hold':   '<span class="badge badge-onhold">On Hold</span>',
+        'Cancelled': '<span class="badge badge-cancelled">Cancelled</span>',
+    };
+
+    function selectProject(label, id, name) {
+        document.querySelectorAll('.project-option-card').forEach(c => c.classList.remove('selected'));
+        label.classList.add('selected');
+        document.getElementById('sumProject').textContent = `${id} — ${name}`;
+        document.getElementById('sumProject').classList.remove('placeholder');
+    }
+
+    function updateTitleCount() {
+        const title = document.getElementById('title').value;
+        const el = document.getElementById('titleCount');
+        el.textContent = `${title.length} / 127`;
+        el.className = 'char-count' +
+            (title.length >= 127 ? ' at-limit' : title.length >= 100 ? ' near-limit' : '');
+    }
+
+    function checkDeadline(value) {
+        const warning = document.getElementById('deadlineWarning');
+        if (value && new Date(value) < new Date()) {
+            warning.classList.add('visible');
+        } else {
+            warning.classList.remove('visible');
+        }
+    }
+
+    function updateSummary() {
+        // Title
+        const title = document.getElementById('title').value.trim();
+        const sumTitle = document.getElementById('sumTitle');
+        sumTitle.textContent = title || 'Not entered yet';
+        sumTitle.classList.toggle('placeholder', !title);
+
+        // Description
+        const desc = document.getElementById('description').value.trim();
+        const sumDesc = document.getElementById('sumDesc');
+        sumDesc.textContent = desc
+            ? (desc.length > 80 ? desc.substring(0, 80) + '...' : desc)
+            : 'Not entered yet';
+        sumDesc.classList.toggle('placeholder', !desc);
+
+        // Status
+        const status = document.getElementById('status').value;
+        document.getElementById('sumStatus').innerHTML = statusBadgeMap[status] || status;
+
+        // Deadline
+        const deadline = document.getElementById('deadline').value;
+        const sumDeadline = document.getElementById('sumDeadline');
+        if (deadline) {
+            const d = new Date(deadline);
+            sumDeadline.textContent = d.toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            sumDeadline.classList.remove('placeholder');
+        } else {
+            sumDeadline.textContent = 'Not set';
+            sumDeadline.classList.add('placeholder');
+        }
+    }
+
+    // Initialise on load
+    updateSummary();
+
+    // Pre-select project if one was passed back after form error
+    {% if form_data.project %}
+    const preSelected = document.querySelector(`input[value="{{ form_data.project }}"]`);
+    if (preSelected) {
+        const label = preSelected.closest('.project-option-card');
+        if (label) {
+            label.classList.add('selected');
+            document.getElementById('sumProject').textContent =
+                `{{ form_data.project }} — ${label.querySelector('.project-option-name').textContent.trim()}`;
+            document.getElementById('sumProject').classList.remove('placeholder');
+        }
+    }
+    {% endif %}
+</script>
+{% endblock %}

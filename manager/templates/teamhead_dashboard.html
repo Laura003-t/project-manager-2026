@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Team Head{% endblock %}
+
+{% block topbar_title %}Team Head Dashboard{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.get_full_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item active">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.project-name-link {
+    font-weight: 500;
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 13.5px;
+}
+
+.project-name-link:hover { text-decoration: underline; }
+
+.progress-bar-wrap {
+    background: var(--grey-100);
+    border-radius: 20px;
+    height: 6px;
+    width: 100px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: var(--fuchsia);
+}
+
+.progress-bar-fill.high { background: #2E7D32; }
+.progress-bar-fill.mid  { background: var(--orange-brown); }
+
+.team-id-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--grey-700);
+    padding: 2px 2px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--grey-500);
+}
+
+.empty-state .empty-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.4;
+}
+
+.empty-state p { font-size: 13px; }
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<div class="page-header">
+    <div>
+        <h1>Good day, {{ user.first_name }} 👋</h1>
+        <p>Here's an overview of all projects under <strong>{{ team.team_name }}</strong></p>
+    </div>
+    <a href="{% url 'project_create' %}" class="btn btn-primary">+ New Project</a>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_projects }}</div>
+        <div class="stat-label">Total Projects</div>
+    </div>
+    <div class="stat-card ob">
+        <div class="stat-value">{{ ongoing_count }}</div>
+        <div class="stat-label">Ongoing</div>
+    </div>
+    <div class="stat-card grey">
+        <div class="stat-value">{{ completed_count }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card" style="border-top-color: var(--grey-300);">
+        <div class="stat-value">{{ on_hold_count }}</div>
+        <div class="stat-label">On Hold</div>
+    </div>
+</div>
+
+<!-- PROJECTS TABLE -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">All Projects</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:12px;color:var(--grey-500);">Team:</span>
+            <span class="team-id-tag">{{ team.team_name }}</span>
+        </div>
+    </div>
+
+    {% if projects %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Project ID</th>
+                <th>Project Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Milestones</th>
+                <th>Collaborators</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <td>
+                    <span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--grey-500);">
+                        {{ project.project_id }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'project_detail' project.project_id %}" class="project-name-link">
+                        {{ project.project_name }}
+                    </a>
+                </td>
+                <td style="max-width:200px;color:var(--grey-500);font-size:13px;">
+                    {{ project.project_description|truncatechars:60 }}
+                </td>
+                <td>
+                    {% if project.status == "Ongoing" %}
+                        <span class="badge badge-ongoing">Ongoing</span>
+                    {% elif project.status == "Complete" %}
+                        <span class="badge badge-complete">Complete</span>
+                    {% elif project.status == "On hold" %}
+                        <span class="badge badge-onhold">On Hold</span>
+                    {% elif project.status == "Cancelled" %}
+                        <span class="badge badge-cancelled">Cancelled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span style="font-size:13px;font-weight:500;">
+                        {{ project.milestones_set.count }} milestone{{ project.milestones_set.count|pluralize }}
+                    </span>
+                </td>
+                <td>
+                    <span style="font-size:13px;">
+                        {{ project.collaborators.count }} member{{ project.collaborators.count|pluralize }}
+                    </span>
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="{% url 'project_detail' project.project_id %}" class="btn btn-secondary btn-sm">View</a>
+                        <a href="{% url 'project_edit' project.project_id %}" class="btn btn-primary btn-sm">Edit</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">◈</div>
+        <p>No projects found for this team.</p>
+        <a href="{% url 'project_create' %}" class="btn btn-primary" style="margin-top:16px;">Create First Project</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

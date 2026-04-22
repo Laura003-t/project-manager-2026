@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Team Member{% endblock %}
+
+{% block topbar_title %}My Dashboard{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}{{ member.role }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'member_dashboard' %}" class="nav-item active">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.project-name-link {
+    font-weight: 500;
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 13.5px;
+}
+
+.project-name-link:hover { text-decoration: underline; }
+
+.member-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--grey-100);
+    border: 1px solid var(--grey-300);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    color: var(--grey-700);
+    margin: 2px;
+}
+
+.role-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.role-pm { background: var(--ob-light); color: var(--orange-brown); }
+.role-th { background: var(--fuchsia-pale); color: var(--fuchsia); }
+.role-tm { background: var(--grey-100); color: var(--grey-500); }
+
+.empty-state {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--grey-500);
+}
+
+.empty-state .empty-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+.info-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.info-row strong { color: var(--grey-900); }
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<div class="page-header">
+    <div>
+        <h1>Hi, {{ user.first_name }} 👋</h1>
+        <p>Your assigned projects under <strong>{{ member.team.team_name }}</strong></p>
+    </div>
+</div>
+
+<div class="info-row">
+    <span>Staff ID: <strong>{{ member.staffID }}</strong></span>
+    <span style="color:var(--grey-300);">|</span>
+    <span>Role:
+        <span class="role-badge
+            {% if member.position == 'TH' %}role-th
+            {% elif member.position == 'PM' %}role-pm
+            {% else %}role-tm{% endif %}">
+            {{ member.role }}
+        </span>
+    </span>
+    <span style="color:var(--grey-300);">|</span>
+    <span>Team: <strong>{{ member.team.team_name }}</strong></span>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ assigned_projects.count }}</div>
+        <div class="stat-label">My Projects</div>
+    </div>
+    <div class="stat-card ob">
+        <div class="stat-value">{{ ongoing_count }}</div>
+        <div class="stat-label">Ongoing</div>
+    </div>
+    <div class="stat-card grey">
+        <div class="stat-value">{{ completed_count }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+</div>
+
+<!-- PROJECTS TABLE -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Projects I'm Assigned To</span>
+        <span style="font-size:12px;color:var(--grey-500);">{{ assigned_projects.count }} project{{ assigned_projects.count|pluralize }}</span>
+    </div>
+
+    {% if assigned_projects %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Project ID</th>
+                <th>Project Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Status Notes</th>
+                <th>Milestones</th>
+                <th>Team</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in assigned_projects %}
+            <tr>
+                <td>
+                    <span style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--grey-500);">
+                        {{ project.project_id }}
+                    </span>
+                </td>
+                <td>
+                    <span class="project-name-link">{{ project.project_name }}</span>
+                </td>
+                <td style="max-width:180px;color:var(--grey-500);font-size:13px;">
+                    {{ project.project_description|truncatechars:55 }}
+                </td>
+                <td>
+                    {% if project.status == "Ongoing" %}
+                        <span class="badge badge-ongoing">Ongoing</span>
+                    {% elif project.status == "Complete" %}
+                        <span class="badge badge-complete">Complete</span>
+                    {% elif project.status == "On hold" %}
+                        <span class="badge badge-onhold">On Hold</span>
+                    {% elif project.status == "Cancelled" %}
+                        <span class="badge badge-cancelled">Cancelled</span>
+                    {% endif %}
+                </td>
+                <td style="max-width:160px;font-size:13px;color:var(--grey-500);">
+                    {{ project.status_comments|truncatechars:45|default:"—" }}
+                </td>
+                <td>
+                    <span style="font-size:13px;font-weight:500;">
+                        {{ project.milestones_set.count }}
+                    </span>
+                </td>
+                <td>
+                    <span style="font-size:12px;font-weight:600;color:var(--grey-500);">
+                        {{ project.team.team_name }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">◈</div>
+        <p>You haven't been assigned to any projects yet.</p>
+        <p style="margin-top:6px;font-size:12px;">Contact your Team Head to be added to a project.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

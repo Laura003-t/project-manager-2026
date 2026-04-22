@@ -1,0 +1,686 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ milestone.title }} — ProjectSync{% endblock %}
+
+{% block topbar_title %}Edit Milestone{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item active">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: var(--grey-300); }
+
+/* ── LAYOUT ──────────────────────────────── */
+.form-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ── FORM CARDS ──────────────────────────── */
+.form-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.form-card-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--grey-100);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.step-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--fuchsia);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.form-card-body { padding: 24px; }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+}
+
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6B6E' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+input[type="datetime-local"].form-control {
+    cursor: pointer;
+    color-scheme: light;
+}
+
+/* char count */
+.char-count {
+    font-size: 11px;
+    color: var(--grey-500);
+    text-align: right;
+    margin-top: 4px;
+}
+
+.char-count.near-limit { color: var(--orange-brown); }
+.char-count.at-limit   { color: #C62828; }
+
+/* milestone id display */
+.milestone-id-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--grey-900);
+    color: var(--white);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 18px;
+}
+
+.milestone-id-display .id-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+/* project info box — read only */
+.project-info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--grey-100);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.project-info-box .pib-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--grey-500);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.project-info-box .pib-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-900);
+}
+
+.project-info-box .pib-lock {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--grey-500);
+    font-style: italic;
+}
+
+/* change indicator */
+.change-indicator {
+    display: none;
+    font-size: 11px;
+    color: var(--orange-brown);
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+.changed .change-indicator { display: inline; }
+
+/* deadline warning */
+.deadline-warning {
+    display: none;
+    font-size: 11.5px;
+    color: var(--orange-brown);
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+.deadline-warning.visible { display: block; }
+
+/* unsaved banner */
+.unsaved-banner {
+    display: none;
+    background: var(--ob-light);
+    border: 1px solid rgba(181,84,26,0.25);
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--orange-brown);
+    font-weight: 500;
+    margin-bottom: 20px;
+    align-items: center;
+    gap: 8px;
+}
+
+.unsaved-banner.visible { display: flex; }
+
+/* summary panel */
+.summary-panel {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+}
+
+.summary-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-900);
+}
+
+.summary-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.summary-header p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 2px;
+}
+
+.summary-body { padding: 18px 20px; }
+
+.summary-row { margin-bottom: 14px; }
+
+.summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 3px;
+}
+
+.summary-value {
+    font-size: 13px;
+    color: var(--grey-900);
+    font-weight: 500;
+    min-height: 18px;
+    word-break: break-word;
+}
+
+.summary-value.placeholder {
+    color: var(--grey-300);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.summary-divider {
+    height: 1px;
+    background: var(--grey-100);
+    margin: 14px 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    padding: 18px 20px;
+    border-top: 1px solid var(--grey-100);
+    background: var(--grey-100);
+}
+
+/* danger zone */
+.danger-zone {
+    background: #FFF5F5;
+    border: 1px solid rgba(198,40,40,0.2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 4px;
+}
+
+.danger-zone-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #C62828;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+}
+
+.danger-zone p {
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'teamhead_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'milestones' %}">Milestones</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>Edit</span>
+</div>
+
+<!-- UNSAVED CHANGES BANNER -->
+<div class="unsaved-banner" id="unsavedBanner">
+    ⚠ You have unsaved changes — don't forget to save before leaving.
+</div>
+
+<div class="page-header">
+    <div>
+        <h1>Edit Milestone</h1>
+        <p>Update the details for <strong>{{ milestone.title }}</strong></p>
+    </div>
+    <a href="{% url 'milestones' %}" class="btn btn-secondary">← Back to Milestones</a>
+</div>
+
+<form method="POST" action="{% url 'milestone_edit' milestone.milestone_id %}" id="editForm">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- SECTION 1: Milestone Info -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge">1</div>
+                <div>
+                    <div class="card-title">
+                        Milestone Details
+                        <span class="change-indicator" id="detailsChanged">● Edited</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Update the title and description</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <!-- Read-only milestone ID -->
+                <div class="milestone-id-display">
+                    <span class="id-label">ID</span>
+                    {{ milestone.milestone_id }}
+                </div>
+
+                <!-- Read-only project info -->
+                <div class="project-info-box">
+                    <div>
+                        <div class="pib-id">{{ milestone.project.project_id }}</div>
+                        <div class="pib-name">{{ milestone.project.project_name }}</div>
+                    </div>
+                    <span class="pib-lock">🔒 Project is fixed</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="title">
+                        Title <span style="color:var(--fuchsia);">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        class="form-control"
+                        maxlength="127"
+                        required
+                        value="{{ milestone.title }}"
+                        oninput="markChanged('detailsChanged'); updateSummary(); updateTitleCount()"
+                    >
+                    <div class="char-count" id="titleCount">
+                        {{ milestone.title|length }} / 127
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-control"
+                        oninput="markChanged('detailsChanged'); updateSummary()"
+                    >{{ milestone.description }}</textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION 2: Status & Deadline -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--orange-brown);">2</div>
+                <div>
+                    <div class="card-title">
+                        Status & Deadline
+                        <span class="change-indicator" id="statusChanged">● Edited</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Update the state and target date</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <div class="form-row" style="margin-bottom:18px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="status">Status</label>
+                        <select
+                            id="status"
+                            name="status"
+                            class="form-control"
+                            onchange="markChanged('statusChanged'); updateSummary()"
+                        >
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if milestone.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="deadline">
+                            Deadline <span style="color:var(--fuchsia);">*</span>
+                        </label>
+                        <input
+                            type="datetime-local"
+                            id="deadline"
+                            name="deadline"
+                            class="form-control"
+                            required
+                            value="{{ milestone.deadline|date:'Y-m-d' }}T{{ milestone.deadline|date:'H:i' }}"
+                            oninput="markChanged('statusChanged'); updateSummary(); checkDeadline(this.value)"
+                        >
+                        <div class="deadline-warning" id="deadlineWarning">
+                            ⚠ This deadline is in the past.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="status_comments">Status Notes</label>
+                    <input
+                        type="text"
+                        id="status_comments"
+                        name="status_comments"
+                        class="form-control"
+                        placeholder="Optional notes about the current status..."
+                        value="{{ milestone.status_comments }}"
+                        oninput="markChanged('statusChanged')"
+                    >
+                </div>
+
+            </div>
+        </div>
+
+        <!-- DANGER ZONE -->
+        <div class="danger-zone">
+            <div class="danger-zone-title">⚠ Danger Zone</div>
+            <p>Permanently delete this milestone. This action cannot be undone.</p>
+            <a href="{% url 'milestone_delete' milestone.milestone_id %}" class="btn btn-danger">
+                Delete This Milestone
+            </a>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN — SUMMARY PANEL -->
+    <div>
+        <div class="summary-panel">
+            <div class="summary-header">
+                <h3>Editing: {{ milestone.milestone_id }}</h3>
+                <p>Live preview of your changes</p>
+            </div>
+            <div class="summary-body">
+
+                <div class="summary-row">
+                    <div class="summary-label">Project</div>
+                    <div class="summary-value">
+                        <span style="font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--grey-500);">
+                            {{ milestone.project.project_id }}
+                        </span>
+                        — {{ milestone.project.project_name }}
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Title</div>
+                    <div class="summary-value" id="sumTitle">{{ milestone.title }}</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Description</div>
+                    <div class="summary-value" id="sumDesc">
+                        {% if milestone.description %}
+                            {{ milestone.description|truncatechars:80 }}
+                        {% else %}
+                            <span class="placeholder">No description</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Status</div>
+                    <div class="summary-value" id="sumStatus">
+                        {% if milestone.status == "Ns" %}
+                            <span class="badge badge-ns">Not Started</span>
+                        {% elif milestone.status == "Ongoing" %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif milestone.status == "Complete" %}
+                            <span class="badge badge-complete">Complete</span>
+                        {% elif milestone.status == "On hold" %}
+                            <span class="badge badge-onhold">On Hold</span>
+                        {% elif milestone.status == "Cancelled" %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Deadline</div>
+                    <div class="summary-value" id="sumDeadline">
+                        {{ milestone.deadline|date:"M d, Y — H:i" }}
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Last Updated</div>
+                    <div class="summary-value" style="color:var(--grey-500);font-size:12px;">
+                        {{ milestone.updated_on|date:"M d, Y" }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="flex:1;">
+                    Save Changes ✓
+                </button>
+                <a href="{% url 'milestones' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</form>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const statusBadgeMap = {
+        'Ns':        '<span class="badge badge-ns">Not Started</span>',
+        'Ongoing':   '<span class="badge badge-ongoing">Ongoing</span>',
+        'Complete':  '<span class="badge badge-complete">Complete</span>',
+        'On hold':   '<span class="badge badge-onhold">On Hold</span>',
+        'Cancelled': '<span class="badge badge-cancelled">Cancelled</span>',
+    };
+
+    let hasChanges = false;
+
+    function markChanged(indicatorId) {
+        const el = document.getElementById(indicatorId);
+        if (el) el.closest('.card-title').classList.add('changed');
+        if (!hasChanges) {
+            hasChanges = true;
+            document.getElementById('unsavedBanner').classList.add('visible');
+        }
+    }
+
+    function updateTitleCount() {
+        const title = document.getElementById('title').value;
+        const el = document.getElementById('titleCount');
+        el.textContent = `${title.length} / 127`;
+        el.className = 'char-count' +
+            (title.length >= 127 ? ' at-limit' : title.length >= 100 ? ' near-limit' : '');
+    }
+
+    function checkDeadline(value) {
+        const warning = document.getElementById('deadlineWarning');
+        if (value && new Date(value) < new Date()) {
+            warning.classList.add('visible');
+        } else {
+            warning.classList.remove('visible');
+        }
+    }
+
+    function updateSummary() {
+        // Title
+        const title = document.getElementById('title').value.trim();
+        const sumTitle = document.getElementById('sumTitle');
+        sumTitle.textContent = title || 'Not entered';
+        sumTitle.classList.toggle('placeholder', !title);
+
+        // Description
+        const desc = document.getElementById('description').value.trim();
+        const sumDesc = document.getElementById('sumDesc');
+        sumDesc.textContent = desc
+            ? (desc.length > 80 ? desc.substring(0, 80) + '...' : desc)
+            : 'No description';
+        sumDesc.classList.toggle('placeholder', !desc);
+
+        // Status
+        const status = document.getElementById('status').value;
+        document.getElementById('sumStatus').innerHTML = statusBadgeMap[status] || status;
+
+        // Deadline
+        const deadline = document.getElementById('deadline').value;
+        const sumDeadline = document.getElementById('sumDeadline');
+        if (deadline) {
+            const d = new Date(deadline);
+            sumDeadline.textContent = d.toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            sumDeadline.classList.remove('placeholder');
+        } else {
+            sumDeadline.textContent = 'Not set';
+            sumDeadline.classList.add('placeholder');
+        }
+    }
+
+    // Warn before leaving with unsaved changes
+    window.addEventListener('beforeunload', function(e) {
+        if (hasChanges) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    // Don't warn when submitting
+    document.getElementById('editForm').addEventListener('submit', function() {
+        hasChanges = false;
+    });
+
+    // Check deadline on load in case existing deadline is already past
+    checkDeadline(document.getElementById('deadline').value);
+</script>
+{% endblock %}

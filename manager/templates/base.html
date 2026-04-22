@@ -1,0 +1,486 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{% static 'images/LOGO-pink.png' %}">
+    <title>{% block title %}ProjectSync{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --fuchsia:       #C0397A;
+            --fuchsia-light: #E8719A;
+            --fuchsia-pale:  #FAF0F5;
+            --orange-brown:  #B5541A;
+            --ob-light:      #F0E6DF;
+            --grey-900:      #1C1C1E;
+            --grey-700:      #3A3A3C;
+            --grey-500:      #6B6B6E;
+            --grey-300:      #C7C7CC;
+            --grey-100:      #F2F2F7;
+            --white:         #FFFFFF;
+            --sidebar-w:     240px;
+            --header-h:      60px;
+            --radius:        8px;
+            --shadow:        0 2px 12px rgba(0,0,0,0.07);
+            --transition:    0.18s ease;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--grey-900);
+            background: var(--grey-100);
+        }
+
+        /* ── LAYOUT ───────────────────────────────────── */
+        .app-shell {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ── SIDEBAR ──────────────────────────────────── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--grey-900);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 20px 22px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-name span {
+            color: var(--fuchsia-light);
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--grey-500);
+            margin-top: 2px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-section {
+            padding: 20px 0 8px;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            padding: 0 22px 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 22px;
+            color: rgba(255,255,255,0.55);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 400;
+            transition: background var(--transition), color var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--white);
+        }
+
+        .nav-item.active {
+            color: var(--white);
+            background: rgba(192,57,122,0.15);
+            border-left-color: var(--fuchsia);
+        }
+
+        .nav-item .icon {
+            width: 16px;
+            text-align: center;
+            font-size: 15px;
+            opacity: 0.8;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            padding: 16px 22px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--fuchsia);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--white);
+            flex-shrink: 0;
+        }
+
+        .user-info .name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--white);
+            line-height: 1.2;
+        }
+
+        .user-info .role-tag {
+            font-size: 10px;
+            color: var(--fuchsia-light);
+            font-weight: 500;
+            letter-spacing: 0.4px;
+        }
+
+        /* ── MAIN AREA ────────────────────────────────── */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── TOPBAR ───────────────────────────────────── */
+        .topbar {
+            height: var(--header-h);
+            background: var(--white);
+            border-bottom: 1px solid var(--grey-300);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            flex-shrink: 0;
+        }
+
+        .topbar-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--grey-900);
+            letter-spacing: -0.2px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* ── PAGE CONTENT ─────────────────────────────── */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px;
+        }
+
+        /* ── CARDS ────────────────────────────────────── */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--grey-300);
+        }
+
+        .card-header {
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--grey-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--grey-900);
+            letter-spacing: -0.1px;
+        }
+
+        .card-body { padding: 22px; }
+
+        /* ── TABLES ───────────────────────────────────── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .data-table thead th {
+            text-align: left;
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            padding: 10px 16px;
+            background: var(--grey-100);
+            border-bottom: 1px solid var(--grey-300);
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--grey-100);
+            transition: background var(--transition);
+        }
+
+        .data-table tbody tr:hover { background: var(--fuchsia-pale); }
+
+        .data-table tbody td {
+            padding: 12px 16px;
+            color: var(--grey-700);
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:last-child { border-bottom: none; }
+
+        /* ── BADGES / STATUS ──────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-ongoing   { background: #E8F5E9; color: #2E7D32; }
+        .badge-complete  { background: #E3F2FD; color: #1565C0; }
+        .badge-onhold    { background: var(--ob-light); color: var(--orange-brown); }
+        .badge-cancelled { background: #FCE4EC; color: #C62828; }
+        .badge-ns        { background: var(--grey-100); color: var(--grey-500); }
+
+        /* ── BUTTONS ──────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: opacity var(--transition), transform var(--transition);
+        }
+
+        .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-primary   { background: var(--fuchsia); color: var(--white); }
+        .btn-secondary { background: var(--grey-100); color: var(--grey-700); border: 1px solid var(--grey-300); }
+        .btn-danger    { background: #FCE4EC; color: #C62828; }
+        .btn-ob        { background: var(--orange-brown); color: var(--white); }
+        .btn-sm        { padding: 5px 12px; font-size: 12px; }
+
+        /* ── FORMS ────────────────────────────────────── */
+        .form-group { margin-bottom: 18px; }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--grey-300);
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--grey-900);
+            background: var(--white);
+            transition: border-color var(--transition), box-shadow var(--transition);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--fuchsia);
+            box-shadow: 0 0 0 3px rgba(192,57,122,0.1);
+        }
+
+        /* ── ALERTS ───────────────────────────────────── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            margin-bottom: 16px;
+            border-left: 4px solid;
+        }
+
+        .alert-error   { background: #FCE4EC; border-color: #C62828; color: #C62828; }
+        .alert-success { background: #E8F5E9; border-color: #2E7D32; color: #2E7D32; }
+        .alert-info    { background: var(--fuchsia-pale); border-color: var(--fuchsia); color: var(--fuchsia); }
+
+        /* ── STAT CARDS ───────────────────────────────── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            border: 1px solid var(--grey-300);
+            box-shadow: var(--shadow);
+            border-top: 3px solid var(--fuchsia);
+        }
+
+        .stat-card.ob { border-top-color: var(--orange-brown); }
+        .stat-card.grey { border-top-color: var(--grey-500); }
+
+        .stat-value {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--grey-900);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            margin-top: 5px;
+        }
+
+        /* ── PAGE HEADER ──────────────────────────────── */
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--grey-900);
+            letter-spacing: -0.4px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: var(--grey-500);
+            margin-top: 3px;
+        }
+
+        /* ── DIVIDER ──────────────────────────────────── */
+        .divider {
+            height: 1px;
+            background: var(--grey-300);
+            margin: 20px 0;
+        }
+
+        /* ── SCROLLBAR ────────────────────────────────── */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--grey-300); border-radius: 4px; }
+
+        {% block extra_styles %} {% endblock %}
+    </style>
+</head>
+<body>
+
+{% block full_page %}
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <image width="17%" src="{% static 'images/LOGO-pink.png' %}" />
+            <br>
+            <div class="brand-name">Project<span>Sync</span></div>
+            <div class="brand-sub">Team Management</div>
+        </div>
+
+        <nav>
+            {% block sidebar_nav %}{% endblock %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <div class="user-avatar">
+                    {% block avatar_initials %}US{% endblock %}
+                </div>
+                <div class="user-info">
+                    <div class="name">{% block user_name %}Staff Name{% endblock %}</div>
+                    <div class="role-tag">{% block user_role %}Role{% endblock %}</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-actions">
+                {% block topbar_actions %}
+                <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Sign Out</a>
+                {% endblock %}
+            </div>
+        </header>
+
+        <main class="page-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

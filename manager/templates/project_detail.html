@@ -1,0 +1,728 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.project_name }} — ProjectSync{% endblock %}
+
+{% block topbar_title %}Project Detail{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item active">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+/* ── DETAIL LAYOUT ───────────────────────── */
+.detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ── PROJECT HERO ────────────────────────── */
+.project-hero {
+    background: var(--grey-900);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.project-hero::before {
+    content: '';
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 50px solid rgba(192,57,122,0.1);
+    top: -80px;
+    right: -60px;
+    pointer-events: none;
+}
+
+.project-hero::after {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: rgba(181,84,26,0.07);
+    bottom: -40px;
+    left: 200px;
+    pointer-events: none;
+}
+
+.hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
+.hero-desc {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.65;
+    max-width: 620px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-meta {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+}
+
+.hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.hero-meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+}
+
+.hero-meta-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+}
+
+/* ── SECTION CARDS ───────────────────────── */
+.section-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.section-card-header {
+    padding: 16px 22px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--grey-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-card-title .icon-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fuchsia);
+    flex-shrink: 0;
+}
+
+.section-card-body { padding: 20px 22px; }
+
+/* ── MILESTONES TABLE ────────────────────── */
+.milestone-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--grey-100);
+}
+
+.milestone-row:last-child { border-bottom: none; }
+
+.milestone-title-text {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--grey-900);
+}
+
+.milestone-id-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--grey-500);
+    letter-spacing: 0.4px;
+}
+
+.milestone-deadline {
+    font-size: 12px;
+    color: var(--grey-500);
+    white-space: nowrap;
+}
+
+.milestone-deadline.overdue { color: #C62828; font-weight: 600; }
+.milestone-deadline.soon    { color: var(--orange-brown); font-weight: 600; }
+
+/* ── COLLABORATORS GRID ──────────────────── */
+.collabs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.collab-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--grey-100);
+    border-radius: 8px;
+    border: 1px solid var(--grey-300);
+}
+
+.collab-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.avatar-th { background: var(--fuchsia); }
+.avatar-pm { background: var(--orange-brown); }
+.avatar-tm { background: var(--grey-500); }
+
+.collab-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--grey-900);
+    line-height: 1.2;
+}
+
+.collab-role {
+    font-size: 10px;
+    color: var(--grey-500);
+    margin-top: 1px;
+}
+
+/* ── SIDE PANEL ──────────────────────────── */
+.side-panel {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.info-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    overflow: hidden;
+}
+
+.info-card-header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--grey-100);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--grey-900);
+    letter-spacing: 0.2px;
+}
+
+.info-card-body { padding: 16px 18px; }
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--grey-100);
+    gap: 12px;
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-row-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    flex-shrink: 0;
+}
+
+.info-row-value {
+    font-size: 13px;
+    color: var(--grey-900);
+    font-weight: 500;
+    text-align: right;
+}
+
+/* milestone progress */
+.progress-section { margin-top: 4px; }
+
+.progress-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--grey-500);
+    margin-bottom: 6px;
+}
+
+.progress-track {
+    height: 6px;
+    background: var(--grey-100);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: var(--fuchsia);
+    transition: width 0.5s ease;
+}
+
+.progress-fill.full  { background: #2E7D32; }
+.progress-fill.mid   { background: var(--orange-brown); }
+.progress-fill.low   { background: var(--fuchsia); }
+
+/* quick actions */
+.quick-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1.5px solid var(--grey-300);
+    color: var(--grey-700);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.18s;
+}
+
+.action-btn:hover {
+    border-color: var(--fuchsia);
+    color: var(--fuchsia);
+    background: var(--fuchsia-pale);
+}
+
+.action-btn.danger:hover {
+    border-color: #C62828;
+    color: #C62828;
+    background: #FCE4EC;
+}
+
+.action-btn .action-icon { font-size: 14px; }
+
+/* empty state */
+.empty-inline {
+    text-align: center;
+    padding: 28px 0;
+    color: var(--grey-500);
+    font-size: 13px;
+}
+
+.empty-inline .empty-icon {
+    font-size: 24px;
+    opacity: 0.35;
+    margin-bottom: 8px;
+}
+
+/* status comments box */
+.comments-box {
+    background: var(--ob-light);
+    border: 1px solid rgba(181,84,26,0.2);
+    border-left: 4px solid var(--orange-brown);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--grey-700);
+    line-height: 1.6;
+}
+
+/* breadcrumb */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover { text-decoration: underline; }
+
+.breadcrumb-sep { color: var(--grey-300); }
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'teamhead_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'projects' %}">Projects</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>{{ project.project_name }}</span>
+</div>
+
+<!-- HERO -->
+<div class="project-hero">
+    <div class="hero-top">
+        <div>
+            <div class="hero-id">{{ project.project_id }}</div>
+            <div class="hero-name">{{ project.project_name }}</div>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'project_edit' project.project_id %}" class="btn btn-primary btn-sm">Edit Project</a>
+            <a href="{% url 'projects' %}" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.15);color:var(--white);">← Back</a>
+        </div>
+    </div>
+
+    <div class="hero-desc">{{ project.project_description }}</div>
+
+    <div class="hero-meta">
+        <div class="hero-meta-item">
+            <span class="hero-meta-label">Team</span>
+            <span class="hero-meta-value">{{ project.team.team_name }}</span>
+        </div>
+        <div class="hero-meta-item">
+            <span class="hero-meta-label">Status</span>
+            <span class="hero-meta-value">
+                {% if project.status == "Ongoing" %}
+                    <span class="badge badge-ongoing">Ongoing</span>
+                {% elif project.status == "Complete" %}
+                    <span class="badge badge-complete">Complete</span>
+                {% elif project.status == "On hold" %}
+                    <span class="badge badge-onhold">On Hold</span>
+                {% elif project.status == "Cancelled" %}
+                    <span class="badge badge-cancelled">Cancelled</span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="hero-meta-item">
+            <span class="hero-meta-label">Collaborators</span>
+            <span class="hero-meta-value">{{ project.collaborators.count }} member{{ project.collaborators.count|pluralize }}</span>
+        </div>
+        <div class="hero-meta-item">
+            <span class="hero-meta-label">Milestones</span>
+            <span class="hero-meta-value">{{ milestones.count }} total</span>
+        </div>
+    </div>
+</div>
+
+<div class="detail-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- STATUS COMMENTS -->
+        {% if project.status_comments %}
+        <div class="section-card" style="margin-bottom:20px;">
+            <div class="section-card-header">
+                <div class="section-card-title">
+                    <span class="icon-dot" style="background:var(--orange-brown);"></span>
+                    Status Notes
+                </div>
+            </div>
+            <div class="section-card-body">
+                <div class="comments-box">{{ project.status_comments }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- MILESTONES -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <div class="section-card-title">
+                    <span class="icon-dot"></span>
+                    Milestones
+                </div>
+                <a href="{% url 'milestone_create' %}" class="btn btn-primary btn-sm">+ Add Milestone</a>
+            </div>
+            <div class="section-card-body" style="padding:0 22px;">
+
+                {% if milestones %}
+                {% for milestone in milestones %}
+                <div class="milestone-row">
+                    <div>
+                        <div class="milestone-title-text">{{ milestone.title }}</div>
+                        <div class="milestone-id-tag">{{ milestone.milestone_id }}</div>
+                    </div>
+                    <div class="milestone-deadline
+                        {% if milestone.is_overdue %}overdue
+                        {% elif milestone.is_due_soon %}soon{% endif %}">
+                        {{ milestone.deadline|date:"M d, Y" }}
+                        {% if milestone.is_overdue %} ⚠{% elif milestone.is_due_soon %} ⏰{% endif %}
+                    </div>
+                    <div>
+                        {% if milestone.status == "Ns" %}
+                            <span class="badge badge-ns">Not Started</span>
+                        {% elif milestone.status == "Ongoing" %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif milestone.status == "Complete" %}
+                            <span class="badge badge-complete">Complete</span>
+                        {% elif milestone.status == "On hold" %}
+                            <span class="badge badge-onhold">On Hold</span>
+                        {% elif milestone.status == "Cancelled" %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <a href="{% url 'milestone_edit' milestone.milestone_id %}" class="btn btn-secondary btn-sm">Edit</a>
+                        <a href="{% url 'milestone_delete' milestone.milestone_id %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="empty-inline">
+                    <div class="empty-icon">◇</div>
+                    <p>No milestones yet for this project.</p>
+                    <a href="{% url 'milestone_create' %}" class="btn btn-primary btn-sm" style="margin-top:12px;">
+                        Add First Milestone
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- COLLABORATORS -->
+        <div class="section-card">
+            <div class="section-card-header">
+                <div class="section-card-title">
+                    <span class="icon-dot" style="background:var(--grey-500);"></span>
+                    Collaborators
+                </div>
+                <a href="{% url 'project_edit' project.project_id %}" class="btn btn-secondary btn-sm">Manage</a>
+            </div>
+            <div class="section-card-body">
+
+                {% if project.collaborators.all %}
+                <div class="collabs-grid">
+                    {% for member in project.collaborators.all %}
+                    <div class="collab-card">
+                        <div class="collab-avatar avatar-{{ member.role|lower }}">
+                            {{ member.first_name.0 }}{{ member.last_name.0 }}
+                        </div>
+                        <div>
+                            <div class="collab-name">{{ member.first_name }} {{ member.last_name }}</div>
+                            <div class="collab-role">{{ member.get_role_display }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-inline">
+                    <div class="empty-icon">◎</div>
+                    <p>No collaborators assigned to this project.</p>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN — SIDE PANEL -->
+    <div class="side-panel">
+
+        <!-- PROJECT INFO -->
+        <div class="info-card">
+            <div class="info-card-header">Project Info</div>
+            <div class="info-card-body">
+                <div class="info-row">
+                    <span class="info-row-label">ID</span>
+                    <span class="info-row-value" style="font-family:'Syne',sans-serif;font-weight:700;">
+                        {{ project.project_id }}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-row-label">Team</span>
+                    <span class="info-row-value">{{ project.team.team_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-row-label">Status</span>
+                    <span class="info-row-value">
+                        {% if project.status == "Ongoing" %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif project.status == "Complete" %}
+                            <span class="badge badge-complete">Complete</span>
+                        {% elif project.status == "On hold" %}
+                            <span class="badge badge-onhold">On Hold</span>
+                        {% elif project.status == "Cancelled" %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-row-label">Members</span>
+                    <span class="info-row-value">{{ project.collaborators.count }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-row-label">Milestones</span>
+                    <span class="info-row-value">{{ milestones.count }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MILESTONE PROGRESS -->
+        {% if milestones %}
+        <div class="info-card">
+            <div class="info-card-header">Milestone Progress</div>
+            <div class="info-card-body">
+
+                {% with total=milestones.count completed=milestones_completed %}
+                <div class="progress-label-row">
+                    <span>Completed</span>
+                    <span>{{ completed }} / {{ total }}</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill
+                        {% if milestones_pct >= 100 %}full
+                        {% elif milestones_pct >= 50 %}mid
+                        {% else %}low{% endif %}"
+                        style="width:{{ milestones_pct }}%;">
+                    </div>
+                </div>
+                {% endwith %}
+
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span style="color:var(--grey-500);">Not Started</span>
+                        <span style="font-weight:600;">{{ milestones_ns }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span style="color:var(--grey-500);">Ongoing</span>
+                        <span style="font-weight:600;">{{ milestones_ongoing }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span style="color:var(--grey-500);">On Hold</span>
+                        <span style="font-weight:600;">{{ milestones_onhold }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span style="color:var(--grey-500);">Completed</span>
+                        <span style="font-weight:600;color:#2E7D32;">{{ milestones_completed }}</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- QUICK ACTIONS -->
+        <div class="info-card">
+            <div class="info-card-header">Quick Actions</div>
+            <div class="quick-actions">
+                <a href="{% url 'project_edit' project.project_id %}" class="action-btn">
+                    <span class="action-icon">✎</span> Edit Project
+                </a>
+                <a href="{% url 'milestone_create' %}" class="action-btn">
+                    <span class="action-icon">◇</span> Add Milestone
+                </a>
+                <a href="{% url 'projects' %}" class="action-btn">
+                    <span class="action-icon">◈</span> All Projects
+                </a>
+                <a href="{% url 'project_delete' project.project_id %}" class="action-btn danger">
+                    <span class="action-icon">✕</span> Delete Project
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

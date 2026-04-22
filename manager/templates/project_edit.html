@@ -1,0 +1,744 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ project.project_name }} — ProjectSync{% endblock %}
+
+{% block topbar_title %}Edit Project{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item active">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--fuchsia) 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: var(--grey-300); }
+
+.form-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.form-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.form-card-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--grey-100);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.step-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--fuchsia);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.form-card-body { padding: 24px; }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+}
+
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6B6E' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+}
+
+/* project id badge */
+.project-id-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--grey-900);
+    color: var(--white);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 18px;
+}
+
+.project-id-display .id-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+/* change indicator */
+.change-indicator {
+    display: none;
+    font-size: 11px;
+    color: var(--orange-brown);
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+.changed .change-indicator { display: inline; }
+
+/* collaborators */
+.member-checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.member-checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--grey-300);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    user-select: none;
+}
+
+.member-checkbox-item:hover {
+    border-color: var(--fuchsia-light);
+    background: var(--fuchsia-pale);
+}
+
+.member-checkbox-item.checked {
+    border-color: var(--fuchsia);
+    background: var(--fuchsia-pale);
+}
+
+.member-checkbox-item input[type="checkbox"] {
+    accent-color: var(--fuchsia);
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.member-avatar-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.avatar-th { background: var(--fuchsia); }
+.avatar-pm { background: var(--orange-brown); }
+.avatar-tm { background: var(--grey-500); }
+
+.member-checkbox-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-900);
+    flex: 1;
+}
+
+.member-checkbox-role {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.role-th { background: var(--fuchsia-pale); color: var(--fuchsia); }
+.role-pm { background: var(--ob-light); color: var(--orange-brown); }
+.role-tm { background: var(--grey-100); color: var(--grey-500); border: 1px solid var(--grey-300); }
+
+.selected-count {
+    font-size: 12px;
+    color: var(--fuchsia);
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+/* summary panel */
+.summary-panel {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+}
+
+.summary-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-900);
+}
+
+.summary-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.summary-header p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 2px;
+}
+
+.summary-body { padding: 18px 20px; }
+
+.summary-row { margin-bottom: 14px; }
+
+.summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 3px;
+}
+
+.summary-value {
+    font-size: 13px;
+    color: var(--grey-900);
+    font-weight: 500;
+    min-height: 18px;
+    word-break: break-word;
+}
+
+.summary-value.placeholder {
+    color: var(--grey-300);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.summary-collaborators {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+    min-height: 24px;
+}
+
+.collab-chip {
+    background: var(--grey-100);
+    border: 1px solid var(--grey-300);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11.5px;
+    color: var(--grey-700);
+}
+
+.summary-divider {
+    height: 1px;
+    background: var(--grey-100);
+    margin: 14px 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    padding: 18px 20px;
+    border-top: 1px solid var(--grey-100);
+    background: var(--grey-100);
+}
+
+/* danger zone */
+.danger-zone {
+    background: #FFF5F5;
+    border: 1px solid rgba(198,40,40,0.2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 4px;
+}
+
+.danger-zone-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #C62828;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+}
+
+.danger-zone p {
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.char-count {
+    font-size: 11px;
+    color: var(--grey-500);
+    text-align: right;
+    margin-top: 4px;
+}
+
+.char-count.near-limit { color: var(--orange-brown); }
+.char-count.at-limit   { color: #C62828; }
+
+/* unsaved changes banner */
+.unsaved-banner {
+    display: none;
+    background: var(--ob-light);
+    border: 1px solid rgba(181,84,26,0.25);
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--orange-brown);
+    font-weight: 500;
+    margin-bottom: 20px;
+    align-items: center;
+    gap: 8px;
+}
+
+.unsaved-banner.visible {
+    display: flex;
+}
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'teamhead_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'projects' %}">Projects</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'project_detail' project.project_id %}">{{ project.project_name }}</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>Edit</span>
+</div>
+
+<!-- UNSAVED CHANGES BANNER -->
+<div class="unsaved-banner" id="unsavedBanner">
+    ⚠ You have unsaved changes — don't forget to save before leaving.
+</div>
+
+<div class="page-header">
+    <div>
+        <h1>Edit Project</h1>
+        <p>Update the details for <strong>{{ project.project_name }}</strong></p>
+    </div>
+    <a href="{% url 'project_detail' project.project_id %}" class="btn btn-secondary">← Back to Project</a>
+</div>
+
+<form method="POST" action="{% url 'project_edit' project.project_id %}" id="editForm">
+{% csrf_token %}
+
+<div class="form-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- SECTION 1: Basic Info -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge">1</div>
+                <div>
+                    <div class="card-title">
+                        Project Information
+                        <span class="change-indicator" id="infoChanged">● Edited</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Update the core project details</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+
+                <!-- Read-only project ID -->
+                <div class="project-id-display">
+                    <span class="id-label">ID</span>
+                    {{ project.project_id }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="project_name">
+                        Project Name <span style="color:var(--fuchsia);">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="project_name"
+                        name="project_name"
+                        class="form-control"
+                        maxlength="127"
+                        required
+                        value="{{ project.project_name }}"
+                        oninput="markChanged('infoChanged'); updateSummary(); updateNameCount()"
+                    >
+                    <div class="char-count" id="nameCount">{{ project.project_name|length }} / 127</div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="project_description">Description</label>
+                    <textarea
+                        id="project_description"
+                        name="project_description"
+                        class="form-control"
+                        oninput="markChanged('infoChanged'); updateSummary()"
+                    >{{ project.project_description }}</textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SECTION 2: Status -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--orange-brown);">2</div>
+                <div>
+                    <div class="card-title">
+                        Status
+                        <span class="change-indicator" id="statusChanged">● Edited</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Update the current project state</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="status">Status</label>
+                        <select
+                            id="status"
+                            name="status"
+                            class="form-control"
+                            onchange="markChanged('statusChanged'); updateSummary()"
+                        >
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}"
+                                {% if project.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="status_comments">Status Notes</label>
+                        <input
+                            type="text"
+                            id="status_comments"
+                            name="status_comments"
+                            class="form-control"
+                            placeholder="Optional notes..."
+                            value="{{ project.status_comments }}"
+                            oninput="markChanged('statusChanged')"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: Collaborators -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="step-badge" style="background:var(--grey-500);">3</div>
+                <div>
+                    <div class="card-title">
+                        Collaborators
+                        <span class="change-indicator" id="collabsChanged">● Edited</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--grey-500);margin-top:1px;">Add or remove team members</div>
+                </div>
+            </div>
+            <div class="form-card-body">
+                {% if team_members %}
+                <div class="member-checkbox-list">
+                    {% for member in team_members %}
+                    <label
+                        class="member-checkbox-item {% if member.staffID in current_collabs %}checked{% endif %}"
+                        for="collab_{{ member.staffID }}"
+                        onclick="toggleCheck(this)"
+                    >
+                        <input
+                            type="checkbox"
+                            id="collab_{{ member.staffID }}"
+                            name="collaborators"
+                            value="{{ member.staffID }}"
+                            {% if member.staffID in current_collabs %}checked{% endif %}
+                            onchange="markChanged('collabsChanged'); updateSummary()"
+                        >
+                        <div class="member-avatar-sm avatar-{{ member.role|lower }}">
+                            {{ member.first_name.0 }}{{ member.last_name.0 }}
+                        </div>
+                        <span class="member-checkbox-name">
+                            {{ member.first_name }} {{ member.last_name }}
+                        </span>
+                        <span class="member-checkbox-role role-{{ member.role|lower }}">
+                            {{ member.get_role_display }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="selected-count" id="selectedCount">
+                    {{ current_collabs|length }} member{{ current_collabs|length|pluralize }} selected
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:24px 0;color:var(--grey-500);font-size:13px;">
+                    No team members found.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- DANGER ZONE -->
+        <div class="danger-zone">
+            <div class="danger-zone-title">⚠ Danger Zone</div>
+            <p>Permanently delete this project and all its milestones. This action cannot be undone.</p>
+            <a href="{% url 'project_delete' project.project_id %}" class="btn btn-danger">
+                Delete This Project
+            </a>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN — SUMMARY PANEL -->
+    <div>
+        <div class="summary-panel">
+            <div class="summary-header">
+                <h3>Editing: {{ project.project_id }}</h3>
+                <p>Live preview of your changes</p>
+            </div>
+            <div class="summary-body">
+
+                <div class="summary-row">
+                    <div class="summary-label">Project Name</div>
+                    <div class="summary-value" id="sumName">{{ project.project_name }}</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Description</div>
+                    <div class="summary-value" id="sumDesc">
+                        {% if project.project_description %}
+                            {{ project.project_description|truncatechars:80 }}
+                        {% else %}
+                            <span style="color:var(--grey-300);font-style:italic;">No description</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Status</div>
+                    <div class="summary-value" id="sumStatus">
+                        {% if project.status == "Ongoing" %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif project.status == "Complete" %}
+                            <span class="badge badge-complete">Complete</span>
+                        {% elif project.status == "On hold" %}
+                            <span class="badge badge-onhold">On Hold</span>
+                        {% elif project.status == "Cancelled" %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <div class="summary-label">Collaborators</div>
+                    <div class="summary-collaborators" id="sumCollabs">
+                        {% for member in project.collaborators.all %}
+                            <span class="collab-chip">{{ member.first_name }} {{ member.last_name }}</span>
+                        {% empty %}
+                            <span style="font-size:12px;color:var(--grey-300);font-style:italic;">None selected</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="flex:1;">
+                    Save Changes ✓
+                </button>
+                <a href="{% url 'project_detail' project.project_id %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</form>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const statusBadgeMap = {
+        'Ongoing':   '<span class="badge badge-ongoing">Ongoing</span>',
+        'Complete':  '<span class="badge badge-complete">Complete</span>',
+        'On hold':   '<span class="badge badge-onhold">On Hold</span>',
+        'Cancelled': '<span class="badge badge-cancelled">Cancelled</span>',
+    };
+
+    let hasChanges = false;
+
+    function markChanged(indicatorId) {
+        const el = document.getElementById(indicatorId);
+        if (el) el.closest('.card-title').classList.add('changed');
+        if (!hasChanges) {
+            hasChanges = true;
+            document.getElementById('unsavedBanner').classList.add('visible');
+        }
+    }
+
+    function toggleCheck(label) {
+        const checkbox = label.querySelector('input[type="checkbox"]');
+        if (checkbox) {
+            label.classList.toggle('checked', checkbox.checked);
+        }
+    }
+
+    function updateNameCount() {
+        const name = document.getElementById('project_name').value;
+        const el = document.getElementById('nameCount');
+        el.textContent = `${name.length} / 127`;
+        el.className = 'char-count' +
+            (name.length >= 127 ? ' at-limit' : name.length >= 100 ? ' near-limit' : '');
+    }
+
+    function updateSummary() {
+        // Name
+        const name = document.getElementById('project_name').value.trim();
+        const sumName = document.getElementById('sumName');
+        sumName.textContent = name || 'Not entered';
+        sumName.classList.toggle('placeholder', !name);
+
+        // Description
+        const desc = document.getElementById('project_description').value.trim();
+        const sumDesc = document.getElementById('sumDesc');
+        sumDesc.textContent = desc
+            ? (desc.length > 80 ? desc.substring(0, 80) + '...' : desc)
+            : 'No description';
+        sumDesc.classList.toggle('placeholder', !desc);
+
+        // Status
+        const status = document.getElementById('status').value;
+        document.getElementById('sumStatus').innerHTML = statusBadgeMap[status] || status;
+
+        // Collaborators
+        const checked = document.querySelectorAll('input[name="collaborators"]:checked');
+        const sumCollabs = document.getElementById('sumCollabs');
+        const countEl = document.getElementById('selectedCount');
+
+        if (checked.length === 0) {
+            sumCollabs.innerHTML = '<span style="font-size:12px;color:var(--grey-300);font-style:italic;">None selected</span>';
+        } else {
+            sumCollabs.innerHTML = '';
+            checked.forEach(cb => {
+                const labelEl = document.querySelector(`label[for="${cb.id}"]`);
+                const nameEl = labelEl ? labelEl.querySelector('.member-checkbox-name') : null;
+                if (nameEl) {
+                    const chip = document.createElement('span');
+                    chip.className = 'collab-chip';
+                    chip.textContent = nameEl.textContent.trim();
+                    sumCollabs.appendChild(chip);
+                }
+            });
+        }
+
+        countEl.textContent = `${checked.length} member${checked.length !== 1 ? 's' : ''} selected`;
+    }
+
+    // Warn before leaving with unsaved changes
+    window.addEventListener('beforeunload', function(e) {
+        if (hasChanges) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    // Don't warn when submitting the form
+    document.getElementById('editForm').addEventListener('submit', function() {
+        hasChanges = false;
+    });
+</script>
+{% endblock %}

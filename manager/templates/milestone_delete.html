@@ -1,0 +1,677 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ milestone.title }} — ProjectSync{% endblock %}
+
+{% block topbar_title %}Delete Milestone{% endblock %}
+
+{% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
+{% block user_role %}Team Head{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+    <a href="{% url 'teamhead_dashboard' %}" class="nav-item">
+        <span class="icon">▦</span> Dashboard
+    </a>
+    <a href="{% url 'projects' %}" class="nav-item">
+        <span class="icon">◈</span> Projects
+    </a>
+    <a href="{% url 'team_members' %}" class="nav-item">
+        <span class="icon">◎</span> Team Members
+    </a>
+</div>
+<div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+    <a href="{% url 'milestones' %}" class="nav-item active">
+        <span class="icon">◇</span> Milestones
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+.accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, #C62828 0%, var(--orange-brown) 100%);
+    border-radius: 2px;
+    margin-bottom: 28px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: var(--fuchsia);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: var(--grey-300); }
+
+/* ── LAYOUT ──────────────────────────────── */
+.delete-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    align-items: start;
+    max-width: 900px;
+}
+
+/* ── WARNING HERO ────────────────────────── */
+.warning-hero {
+    background: #1C1C1E;
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(198,40,40,0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.warning-hero::before {
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 45px solid rgba(198,40,40,0.08);
+    top: -60px;
+    right: -50px;
+    pointer-events: none;
+}
+
+.warning-icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+    display: block;
+}
+
+.warning-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.warning-title span { color: #EF9A9A; }
+
+.warning-subtitle {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.65;
+    max-width: 520px;
+}
+
+/* ── CONSEQUENCE CARD ────────────────────── */
+.consequence-card {
+    background: var(--white);
+    border: 1px solid rgba(198,40,40,0.2);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.consequence-header {
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid rgba(198,40,40,0.1);
+    background: #FFF5F5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.consequence-header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #C62828;
+}
+
+.consequence-body { padding: 6px 0; }
+
+.consequence-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--grey-100);
+    transition: background 0.15s;
+}
+
+.consequence-item:last-child { border-bottom: none; }
+.consequence-item:hover { background: #FFF5F5; }
+
+.consequence-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #C62828;
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.consequence-text {
+    font-size: 13.5px;
+    color: var(--grey-700);
+    line-height: 1.5;
+}
+
+.consequence-text strong {
+    color: var(--grey-900);
+    font-weight: 600;
+}
+
+/* ── MILESTONE SUMMARY CARD ──────────────── */
+.milestone-summary-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.ms-header {
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--grey-100);
+}
+
+.ms-header .ms-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--grey-500);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.ms-header .ms-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--grey-900);
+}
+
+.ms-body { padding: 6px 0; }
+
+.ms-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--grey-100);
+    font-size: 13px;
+}
+
+.ms-row:last-child { border-bottom: none; }
+
+.ms-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+}
+
+.ms-value {
+    font-weight: 500;
+    color: var(--grey-900);
+    text-align: right;
+}
+
+/* ── CONFIRM INPUT ───────────────────────── */
+.confirm-card {
+    background: var(--white);
+    border: 1.5px solid rgba(198,40,40,0.25);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.confirm-card-header {
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid rgba(198,40,40,0.1);
+    background: #FFF5F5;
+}
+
+.confirm-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #C62828;
+}
+
+.confirm-card-body { padding: 20px 22px; }
+
+.confirm-instruction {
+    font-size: 13px;
+    color: var(--grey-700);
+    margin-bottom: 14px;
+    line-height: 1.55;
+}
+
+.confirm-instruction code {
+    font-family: monospace;
+    font-size: 13px;
+    background: var(--grey-100);
+    border: 1px solid var(--grey-300);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #C62828;
+    font-weight: 700;
+}
+
+.confirm-input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--grey-300);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--grey-900);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    margin-bottom: 6px;
+}
+
+.confirm-input:focus {
+    border-color: #C62828;
+    box-shadow: 0 0 0 3px rgba(198,40,40,0.1);
+}
+
+.confirm-input.valid {
+    border-color: #2E7D32;
+    box-shadow: 0 0 0 3px rgba(46,125,50,0.1);
+}
+
+.input-hint {
+    font-size: 11px;
+    color: var(--grey-500);
+    margin-bottom: 18px;
+}
+
+.input-hint.match { color: #2E7D32; font-weight: 600; }
+
+/* ── DELETE BUTTON ───────────────────────── */
+.btn-delete {
+    width: 100%;
+    padding: 13px;
+    background: #C62828;
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: not-allowed;
+    opacity: 0.4;
+    transition: opacity 0.18s, transform 0.18s, background 0.18s;
+    margin-bottom: 10px;
+}
+
+.btn-delete.enabled {
+    cursor: pointer;
+    opacity: 1;
+}
+
+.btn-delete.enabled:hover {
+    background: #B71C1C;
+    transform: translateY(-1px);
+}
+
+.btn-delete.enabled:active { transform: translateY(0); }
+
+/* ── SIDE PANEL ──────────────────────────── */
+.side-panel {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.info-card {
+    background: var(--white);
+    border: 1px solid var(--grey-300);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.info-card-header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--grey-100);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--grey-900);
+}
+
+.info-card-body { padding: 16px 18px; }
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--grey-100);
+    gap: 12px;
+}
+
+.detail-row:last-child { border-bottom: none; }
+
+.detail-row-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    flex-shrink: 0;
+}
+
+.detail-row-value {
+    font-size: 13px;
+    color: var(--grey-900);
+    font-weight: 500;
+    text-align: right;
+}
+
+/* safe alternative card */
+.safe-action-card {
+    background: #F1F8E9;
+    border: 1px solid rgba(46,125,50,0.2);
+    border-radius: 8px;
+    padding: 16px 18px;
+}
+
+.safe-action-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2E7D32;
+    margin-bottom: 8px;
+}
+
+.safe-action-card p {
+    font-size: 12.5px;
+    color: var(--grey-500);
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+{% endblock %}
+
+{% block content %}
+
+<div class="accent-bar"></div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <a href="{% url 'teamhead_dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="{% url 'milestones' %}">Milestones</a>
+    <span class="breadcrumb-sep">›</span>
+    <span style="color:#C62828;font-weight:600;">Delete</span>
+</div>
+
+<div class="delete-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+        <!-- WARNING HERO -->
+        <div class="warning-hero">
+            <span class="warning-icon">⚠</span>
+            <div class="warning-title">
+                Delete <span>{{ milestone.title }}</span>?
+            </div>
+            <div class="warning-subtitle">
+                This is a permanent action and cannot be undone. This milestone
+                and all its associated data will be removed from the system immediately.
+            </div>
+        </div>
+
+        <!-- CONSEQUENCES -->
+        <div class="consequence-card">
+            <div class="consequence-header">
+                <span style="font-size:14px;">✕</span>
+                <span class="consequence-header-title">What will be permanently deleted</span>
+            </div>
+            <div class="consequence-body">
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>Milestone record</strong> — All details for
+                        <strong>{{ milestone.milestone_id }}</strong> including
+                        title, description, and notes will be erased.
+                    </div>
+                </div>
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>Status history</strong> — The current status
+                        (<strong>{{ milestone.get_status_display }}</strong>)
+                        and all associated status comments will be lost.
+                    </div>
+                </div>
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>Deadline information</strong> — The target date
+                        of <strong>{{ milestone.deadline|date:"M d, Y" }}</strong>
+                        set for this milestone will be removed.
+                    </div>
+                </div>
+                <div class="consequence-item">
+                    <div class="consequence-dot"></div>
+                    <div class="consequence-text">
+                        <strong>This action is irreversible</strong> — There is
+                        no recovery option. The parent project
+                        <strong>{{ milestone.project.project_name }}</strong>
+                        will not be affected.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MILESTONE SUMMARY -->
+        <div class="milestone-summary-card">
+            <div class="ms-header">
+                <div class="ms-id">Milestone to be deleted</div>
+                <div class="ms-name">{{ milestone.title }}</div>
+            </div>
+            <div class="ms-body">
+                <div class="ms-row">
+                    <span class="ms-label">Milestone ID</span>
+                    <span class="ms-value" style="font-family:'Syne',sans-serif;font-weight:700;">
+                        {{ milestone.milestone_id }}
+                    </span>
+                </div>
+                <div class="ms-row">
+                    <span class="ms-label">Project</span>
+                    <span class="ms-value">{{ milestone.project.project_name }}</span>
+                </div>
+                <div class="ms-row">
+                    <span class="ms-label">Status</span>
+                    <span class="ms-value">
+                        {% if milestone.status == "Ns" %}
+                            <span class="badge badge-ns">Not Started</span>
+                        {% elif milestone.status == "Ongoing" %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif milestone.status == "Complete" %}
+                            <span class="badge badge-complete">Complete</span>
+                        {% elif milestone.status == "On hold" %}
+                            <span class="badge badge-onhold">On Hold</span>
+                        {% elif milestone.status == "Cancelled" %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="ms-row">
+                    <span class="ms-label">Deadline</span>
+                    <span class="ms-value">{{ milestone.deadline|date:"M d, Y" }}</span>
+                </div>
+                <div class="ms-row">
+                    <span class="ms-label">Created</span>
+                    <span class="ms-value">{{ milestone.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIRM + DELETE -->
+        <div class="confirm-card">
+            <div class="confirm-card-header">
+                <div class="confirm-card-title">Confirm Deletion</div>
+            </div>
+            <div class="confirm-card-body">
+                <p class="confirm-instruction">
+                    To confirm, type the milestone ID
+                    <code>{{ milestone.milestone_id }}</code> in the box below.
+                </p>
+                <input
+                    type="text"
+                    class="confirm-input"
+                    id="confirmInput"
+                    placeholder="Type milestone ID to confirm..."
+                    oninput="checkConfirm(this.value)"
+                    autocomplete="off"
+                >
+                <div class="input-hint" id="inputHint">
+                    The delete button will unlock once you type the correct ID.
+                </div>
+
+                <form method="POST" action="{% url 'milestone_delete' milestone.milestone_id %}" id="deleteForm">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        class="btn-delete"
+                        id="deleteBtn"
+                        disabled
+                    >
+                        Permanently Delete Milestone
+                    </button>
+                </form>
+
+                <a href="{% url 'milestones' %}" class="btn btn-secondary" style="width:100%;justify-content:center;">
+                    Cancel — Keep Milestone
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="side-panel">
+
+        <!-- FULL MILESTONE DETAILS -->
+        <div class="info-card">
+            <div class="info-card-header">Milestone Details</div>
+            <div class="info-card-body">
+                <div class="detail-row">
+                    <span class="detail-row-label">ID</span>
+                    <span class="detail-row-value" style="font-family:'Syne',sans-serif;font-weight:700;">
+                        {{ milestone.milestone_id }}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-row-label">Project</span>
+                    <span class="detail-row-value">
+                        {{ milestone.project.project_id }} —
+                        {{ milestone.project.project_name }}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-row-label">Status</span>
+                    <span class="detail-row-value">
+                        {{ milestone.get_status_display }}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-row-label">Deadline</span>
+                    <span class="detail-row-value">
+                        {{ milestone.deadline|date:"M d, Y — H:i" }}
+                    </span>
+                </div>
+                {% if milestone.status_comments %}
+                <div class="detail-row">
+                    <span class="detail-row-label">Notes</span>
+                    <span class="detail-row-value" style="max-width:160px;">
+                        {{ milestone.status_comments }}
+                    </span>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <span class="detail-row-label">Created</span>
+                    <span class="detail-row-value">
+                        {{ milestone.created_at|date:"M d, Y" }}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-row-label">Updated</span>
+                    <span class="detail-row-value">
+                        {{ milestone.updated_on|date:"M d, Y" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAFE ALTERNATIVE -->
+        <div class="safe-action-card">
+            <div class="safe-action-title">✓ Safer alternative</div>
+            <p>
+                Instead of deleting, consider setting the milestone
+                status to <strong>Cancelled</strong> or <strong>On Hold</strong>
+                to preserve the record without losing data.
+            </p>
+            <a href="{% url 'milestone_edit' milestone.milestone_id %}"
+               class="btn btn-secondary"
+               style="width:100%;justify-content:center;font-size:12.5px;">
+                Edit Status Instead
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const milestoneId = "{{ milestone.milestone_id }}";
+
+    function checkConfirm(value) {
+        const btn    = document.getElementById('deleteBtn');
+        const hint   = document.getElementById('inputHint');
+        const input  = document.getElementById('confirmInput');
+
+        if (value.trim() === milestoneId) {
+            btn.disabled = false;
+            btn.classList.add('enabled');
+            input.classList.add('valid');
+            hint.textContent = '✓ ID confirmed — you may now delete.';
+            hint.className = 'input-hint match';
+        } else {
+            btn.disabled = true;
+            btn.classList.remove('enabled');
+            input.classList.remove('valid');
+            hint.textContent = 'The delete button will unlock once you type the correct ID.';
+            hint.className = 'input-hint';
+        }
+    }
+</script>
+{% endblock %}

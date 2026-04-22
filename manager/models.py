@@ -1,20 +1,29 @@
 from django.db import models
+from django.utils import timezone
+from datetime import timedelta
 
 # Create your models here.
 class Team(models.Model):
     team_name = models.CharField(max_length=40)
-    team_id = models.CharField(max_length=2, primary_key=True, editable=False)
+    team_id = models.CharField(max_length=2, primary_key=True)
 
     def __str__(self):
         return self.team_name 
         
 
 class TeamMember(models.Model):
+    POSITION = [
+        ("TH", "Team Head"),
+        ("PM", "Project Manager"),
+        ("TM", "Team Member")
+    ]
+
     first_name = models.CharField(max_length=20)
     last_name = models.CharField(max_length=20)
     email = models.EmailField(max_length=60)
     phone_number = models.CharField(max_length=15)
-    role = models.CharField(max_length=40)
+    position = models.CharField(max_length=20, choices=POSITION, default="TM")
+    role = models.CharField(max_length=20)
     staffID = models.CharField(max_length=10, primary_key=True)
     team = models.ForeignKey(Team, on_delete=models.CASCADE)
     login_password = models.CharField(max_length=20)
@@ -96,7 +105,7 @@ class Milestones(models.Model):
             prefix = self.project.project_id.upper()
 
             # Find out how many milestones already exist in this project
-            current_count = Milestones.objects.filter(project=self.Project).count()
+            current_count = Milestones.objects.filter(project=self.project).count()
 
             new_no = current_count + 1
             milestoneID = f"{prefix}-{new_no}"
@@ -109,3 +118,11 @@ class Milestones(models.Model):
             self.milestone_id = milestoneID
 
         super().save(*args, **kwargs)
+
+    @property
+    def is_overdue(self):
+        return self.deadline < timezone.now() and self.status != "Complete"
+
+    @property
+    def is_due_soon(self):
+        return timezone.now() <= self.deadline <= timezone.now() + timedelta(days=3)
