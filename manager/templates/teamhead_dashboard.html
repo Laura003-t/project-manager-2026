@@ -5,7 +5,7 @@
 {% block topbar_title %}Team Head Dashboard{% endblock %}
 
 {% block avatar_initials %}{{ user.first_name.0 }}{{ user.last_name.0 }}{% endblock %}
-{% block user_name %}{{ user.get_full_name }}{% endblock %}
+{% block user_name %}{{ user.first_name }} {{ user.last_name }}{% endblock %}
 {% block user_role %}Team Head{% endblock %}
 
 {% block sidebar_nav %}
